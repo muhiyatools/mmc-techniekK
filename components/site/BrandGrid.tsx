@@ -41,7 +41,7 @@ export function BrandGrid({
     <div className="flex flex-col gap-5">
       {(label || action) && (
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          {label && <h2 className="t-mono text-graphite">{label}</h2>}
+          {label && <h2 className="t-eyebrow">{label}</h2>}
           {action}
         </div>
       )}
@@ -60,18 +60,18 @@ export function BrandGrid({
                   alt=""
                   width={size.w * 2}
                   height={size.h * 2}
-                  className="opacity-55 transition-opacity duration-[var(--dur)] ease-[var(--ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100"
+                  className="opacity-60 grayscale transition-[opacity,filter] duration-[var(--dur)] ease-[var(--ease-out)] group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0"
                   style={{ width: `calc(${size.w}px * var(--s))`, height: "auto" }}
                 />
               ) : (
                 <span className="text-[15px] font-semibold text-slate">{b.name}</span>
               )}
               </span>
-              <span className="t-mono max-w-full truncate text-[10px] text-graphite max-sm:sr-only">{b.name}</span>
+              <span className="max-w-full truncate text-[12px] text-graphite max-sm:sr-only">{b.name}</span>
             </>
           );
           const cell =
-            "group flex h-[96px] flex-col items-center justify-center gap-1.5 px-3 text-center transition-colors duration-[var(--dur)] ease-[var(--ease-out)] sm:h-[116px] 3xl:h-[136px]";
+            "group flex h-[96px] flex-col items-center justify-center gap-1.5 px-3 text-center transition-colors duration-[var(--dur)] ease-[var(--ease-out)] sm:h-[104px] 3xl:h-[120px]";
           return (
             <li key={b.id} data-reveal style={{ "--i": Math.min(i, 12) } as React.CSSProperties} className="border-b border-r border-line">
               {to ? (

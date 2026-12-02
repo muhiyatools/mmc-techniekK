@@ -54,16 +54,16 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
       />
       <section className="pb-[var(--section)]">
         <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-8" data-reveal>
             <ul className="border-b border-line">
               {rows.map((r) => {
                 const inner = (
                   <>
-                    <span className="grid size-11 flex-none place-items-center rounded-full bg-paper text-blue transition-colors group-hover:bg-sky">
+                    <span className="grid size-11 flex-none place-items-center rounded-full bg-paper text-blue transition-colors group-hover:bg-mist">
                       <Icon name={r.icon} />
                     </span>
                     <span className="flex flex-col">
-                      <span className="t-mono text-graphite">{r.label}</span>
+                      <span className="text-[13px] text-graphite">{r.label}</span>
                       <span className="text-[17px] font-semibold">{r.value}</span>
                     </span>
                   </>
@@ -81,24 +81,24 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                 );
               })}
             </ul>
-            <dl className="grid grid-cols-2 gap-4 rounded-[var(--radius-tile)] bg-paper p-6">
+            <dl className="grid grid-cols-2 gap-4 rounded-[var(--radius-tile)] bg-mist p-6">
               <div className="col-span-2">
-                <dt className="t-mono text-graphite">{d.contact.company}</dt>
+                <dt className="text-[13px] text-graphite">{d.contact.company}</dt>
                 <dd className="font-semibold">{settings.company.name}</dd>
               </div>
               <div>
-                <dt className="t-mono text-graphite">{d.contact.kvk}</dt>
+                <dt className="text-[13px] text-graphite">{d.contact.kvk}</dt>
                 <dd>{settings.company.kvk}</dd>
               </div>
               <div>
-                <dt className="t-mono text-graphite">{d.contact.btw}</dt>
+                <dt className="text-[13px] text-graphite">{d.contact.btw}</dt>
                 <dd>{settings.company.btw}</dd>
               </div>
             </dl>
           </div>
-          <div className="flex flex-col gap-6 rounded-[24px] border border-line p-6 sm:p-9">
+          <div className="flex flex-col gap-6 rounded-[24px] border border-line bg-white p-6 sm:p-9" data-reveal>
             <div className="flex flex-col gap-2">
-              <h2 className="t-h3 text-[26px] font-[750] [font-stretch:115%]">{d.contact.formTitle}</h2>
+              <h2 className="t-h3 text-[26px] font-semibold">{d.contact.formTitle}</h2>
               <p className="text-[15px] text-slate">
                 {d.contact.quoteHint}{" "}
                 <Link href={href(lang, "/offerte")} className="link">

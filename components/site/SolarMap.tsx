@@ -101,7 +101,7 @@ export function SolarMap({ lang }: { lang: Locale }) {
               type="button"
               onClick={() => setView(v)}
               aria-pressed={view === v}
-              className="h-8 rounded-full px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-paper aria-pressed:bg-ink aria-pressed:text-white"
+              className="h-8 rounded-full px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-paper aria-pressed:bg-signal aria-pressed:text-ink"
             >
               {v === "region" ? d.map.region : d.map.country}
             </button>
@@ -122,7 +122,7 @@ export function SolarMap({ lang }: { lang: Locale }) {
       {/* The same information as text: readable without the map, and indexable. */}
       <ul className="flex flex-wrap gap-x-2 gap-y-2">
         {COVERAGE_LOCATIONS.map((loc) => (
-          <li key={loc.place} className="t-mono rounded-md bg-white px-2.5 py-1.5 text-slate shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <li key={loc.place} className="pill-chip bg-white shadow-[inset_0_0_0_1px_var(--color-line)]">
             {loc.place}
           </li>
         ))}

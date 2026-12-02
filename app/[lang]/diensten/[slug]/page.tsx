@@ -54,41 +54,32 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
         lang={lang}
         crumbs={[
           { name: d.nav.home, path: "/" },
-          { name: d.nav.services, path: "/#diensten" },
+          { name: d.nav.services, path: "/aanbod" },
           { name: title, path: `/diensten/${slug}` },
         ]}
+        eyebrow={t(service.kicker, lang)}
         title={title}
-        transitionName={`service-${slug}`}
         lead={t(service.summary, lang)}
         aside={
           <>
             <ButtonLink href={quoteHref}>{d.cta.quote}</ButtonLink>
-            <a href={`tel:${nav.phone}`} className="link self-start text-sm">
+            <a href={`tel:${nav.phone}`} className="link text-sm">
               {d.cta.callNumber(nav.phoneDisplay)}
             </a>
           </>
         }
-      />
-
-      {/* Photo, or the loop position when there's no real photo yet */}
-      <section className="pb-[var(--section)]">
-        <div className="wrap">
-          {hero ? (
-            <div className="tile fade-up relative aspect-[4/3] rounded-[var(--radius-tile)] sm:aspect-[21/9] sm:rounded-[var(--radius-card)]" style={{ "--d": "160ms" } as React.CSSProperties}>
-              <Photo media={hero} lang={lang} priority sizes="(min-width: 1440px) 88vw, 100vw" quality={80} />
-              <span className="t-mono spec-tag absolute bottom-4 left-4">{t(service.kicker, lang)}</span>
+        media={
+          hero ? (
+            <div className="tile organic aspect-[4/3] w-full lg:aspect-auto lg:h-[clamp(400px,32vw,560px)]">
+              <Photo media={hero} lang={lang} priority sizes="(min-width: 1024px) 45vw, 100vw" quality={80} />
             </div>
           ) : (
-            <div className="fade-up grid items-center gap-8 rounded-[var(--radius-card)] bg-paper p-8 sm:grid-cols-[minmax(0,1fr)_320px] sm:p-14" style={{ "--d": "160ms" } as React.CSSProperties}>
-              <div className="flex max-w-[520px] flex-col gap-4">
-                <span className="t-mono text-graphite">{t(service.kicker, lang)}</span>
-                <p className="t-h3 text-[clamp(22px,2.4vw,30px)] leading-snug">{t(service.audience, lang)}</p>
-              </div>
+            <div className="panel-mist organic grid place-items-center p-8 sm:p-12 lg:min-h-[clamp(400px,32vw,560px)]">
               <ServiceDiagram slugs={services.map((s) => s.slug)} active={slug} label={title} />
             </div>
-          )}
-        </div>
-      </section>
+          )
+        }
+      />
 
       {/* What it is + who it's for */}
       <section className="pb-[var(--section)]">
@@ -97,16 +88,16 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
             <Markdown text={t(service.body, lang)} className="prose-mmc text-[18px]" />
           </div>
           <aside className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-h)+32px)] lg:self-start" data-reveal>
-            {hero && (
+            {t(service.audience, lang) && (
               <div className="flex flex-col gap-2 border-t border-line pt-5">
-                <h2 className="t-mono text-graphite">{d.service.forWho}</h2>
+                <h2 className="text-[14px] font-semibold text-ink">{d.service.forWho}</h2>
                 <p className="text-[17px] leading-relaxed text-ink">{t(service.audience, lang)}</p>
               </div>
             )}
             {tags.length > 0 && (
               <ul className="flex flex-wrap gap-2 border-t border-line pt-5">
                 {tags.map((tag) => (
-                  <li key={tag} className="t-mono rounded-md bg-paper px-2.5 py-1.5 text-slate">
+                  <li key={tag} className="pill-chip bg-white">
                     {tag}
                   </li>
                 ))}
@@ -114,7 +105,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
             )}
             {brands.length > 0 && (
               <div className="flex flex-col gap-4 border-t border-line pt-5">
-                <h2 className="t-mono text-graphite">{d.service.brands}</h2>
+                <h2 className="text-[14px] font-semibold text-ink">{d.service.brands}</h2>
                 <ul className="flex flex-wrap items-center gap-x-8 gap-y-4">
                   {brands.map((b) => (
                     <li key={b.id}>
@@ -130,27 +121,27 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
 
       {/* How it works: single-line diagram */}
       {service.steps.length > 0 && (
-        <section className="on-dark section-y bg-ink text-white" aria-labelledby="how-title">
+        <section className="section-y bg-paper" aria-labelledby="how-title">
           <div className="wrap flex flex-col gap-12">
             <h2 id="how-title" className="t-h2" data-reveal>
               {d.service.how}
             </h2>
             <ol className="relative grid gap-8 pl-16 sm:grid-cols-2 sm:pl-0 lg:grid-cols-4" data-reveal>
-              <span aria-hidden="true" className="absolute bottom-8 left-[21px] top-2 w-[1.5px] bg-on-dark-line sm:hidden lg:bottom-auto lg:left-0 lg:right-0 lg:top-[27px] lg:block lg:h-[1.5px] lg:w-auto" />
+              <span aria-hidden="true" className="absolute bottom-8 left-[21px] top-2 w-[1.5px] bg-mist-deep sm:hidden lg:bottom-auto lg:left-0 lg:right-0 lg:top-[24px] lg:block lg:h-[1.5px] lg:w-auto" />
               {service.steps.map((step, i) => {
                 const last = i === service.steps.length - 1;
                 return (
                   <li key={i} className="relative flex flex-col gap-3 sm:gap-4">
                     <span
                       aria-hidden="true"
-                      className={`absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-14 ${
-                        last ? "bg-signal text-ink" : "bg-ink text-white shadow-[inset_0_0_0_1.5px_var(--color-on-dark-ring)]"
+                      className={`absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-12 ${
+                        last ? "bg-signal text-ink" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]"
                       }`}
                     >
-                      <span className="t-mono">{String(i + 1).padStart(2, "0")}</span>
+                      <span>{i + 1}</span>
                     </span>
-                    <h3 className="t-h3 text-[19px] sm:text-[22px]">{t(step.title, lang)}</h3>
-                    <p className="text-[15px] leading-relaxed text-on-dark sm:text-[16px]">{t(step.text, lang)}</p>
+                    <h3 className="t-h3 text-[19px] sm:text-[21px]">{t(step.title, lang)}</h3>
+                    <p className="text-[15px] leading-relaxed text-slate sm:text-[16px]">{t(step.text, lang)}</p>
                   </li>
                 );
               })}
@@ -172,7 +163,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
                 <Icon name="arrow" />
               </Link>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {own.slice(0, 6).map((p) => (
                 <li key={p.id} data-reveal>
                   <ProductCard lang={lang} product={p} image={claims.pick(p.media, ...p.images)} />

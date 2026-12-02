@@ -40,7 +40,7 @@ export function QuoteStart({ lang }: { lang: Locale }) {
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <span className="t-mono text-blue">{d.wizard.step(1, 3)}</span>
+          <span className="text-[13px] text-blue">{d.wizard.step(1, 3)}</span>
           <h3 className="t-h3 text-[22px] sm:text-[24px]">{d.wizard.s1Title}</h3>
         </div>
         <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" className="flex-none">

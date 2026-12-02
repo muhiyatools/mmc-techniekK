@@ -21,7 +21,7 @@ export function CertLogos({ names, height = 40, className = "", tile = false }: 
         );
       })}
       {unknown.map((n) => (
-        <span key={n} className="t-mono rounded-md bg-paper px-2.5 py-1.5 text-slate">
+        <span key={n} className="pill-chip bg-white">
           {n}
         </span>
       ))}

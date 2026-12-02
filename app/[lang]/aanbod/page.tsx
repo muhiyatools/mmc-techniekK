@@ -63,9 +63,10 @@ export default async function CatalogPage({ params }: PageProps<"/[lang]/aanbod"
         ]}
         title={d.catalog.title}
         lead={d.catalog.lead}
+        compact
       />
       <section className="pb-[var(--section)]">
-        <div className="wrap">
+        <div className="wrap" data-reveal>
           <Suspense>
             <CatalogGrid lang={lang} items={items} categories={categories} brands={brandOptions} priceBounds={priceBounds} />
           </Suspense>

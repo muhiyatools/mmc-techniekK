@@ -151,13 +151,13 @@ export function CatalogGrid({
     <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 3xl:grid-cols-[320px_minmax(0,1fr)] 3xl:gap-14">
       {/* Sidebar (desktop) */}
       <aside aria-label={c.filtersTitle} className="hidden lg:block">
-        <div className="sticky top-[calc(var(--header-h)+24px)] max-h-[calc(100dvh-var(--header-h)-48px)] overflow-y-auto pr-1">{panel("side")}</div>
+        <div className="sticky top-[calc(var(--header-h)+24px)] max-h-[calc(100dvh-var(--header-h)-48px)] overflow-y-auto pr-1 [scrollbar-width:thin]">{panel("side")}</div>
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-4">
-          <p className="t-mono text-graphite" aria-live="polite">
+          <p className="text-[14px] font-medium text-slate" aria-live="polite">
             {c.count(advice ? 0 : shown.length)}
           </p>
           <div className="flex items-center gap-3">
@@ -166,9 +166,9 @@ export function CatalogGrid({
               {c.filtersOpen(chips.length)}
             </button>
             <label className="flex items-center gap-2">
-              <span className="t-mono hidden text-graphite sm:inline">{c.sort}</span>
+              <span className="hidden text-[14px] text-graphite sm:inline">{c.sort}</span>
               <select
-                className="input !h-11 !w-auto !rounded-full !py-0 !pl-4 text-[15px]"
+                className="input !h-11 !w-auto !rounded-full !py-0 !pl-4 text-[15px] font-medium"
                 aria-label={c.sort}
                 value={f.sort}
                 onChange={(e) => update({ sort: e.target.value || null })}
@@ -202,7 +202,7 @@ export function CatalogGrid({
 
         {advice && category ? (
           // A category without models yet is not a dead end: it hands over to advice.
-          <div className="flex max-w-[720px] flex-col items-start gap-5 rounded-[var(--radius-tile)] bg-paper p-6 sm:p-9">
+          <div className="flex max-w-[720px] flex-col items-start gap-5 rounded-[var(--radius-tile)] bg-mist p-6 sm:p-9">
             <h2 className="t-h3 text-[22px] sm:text-[26px]">{c.adviseTitle(category.label)}</h2>
             <p className="text-[16px] leading-relaxed text-slate">{c.adviseText}</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
@@ -223,7 +223,7 @@ export function CatalogGrid({
         ) : (
           <ul key={`${f.categorie}|${f.merk.join()}|${f.min}|${f.max}|${f.onRequest}|${f.sort}`} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
             {shown.map((i, n) => (
-              <li key={i.slug} className="fade-up" style={{ "--d": `${Math.min(n, 8) * 40}ms` } as React.CSSProperties}>
+              <li key={i.slug} className="fade-up" style={{ "--d": `${Math.min(n, 8) * 50}ms` } as React.CSSProperties}>
                 {i.card}
               </li>
             ))}
@@ -325,17 +325,17 @@ function FilterPanel({
   };
   const rowBase =
     "flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-left text-[15px] font-medium text-ink transition-[background-color,box-shadow,color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-paper";
-  const rowOn = "!bg-sky !text-blue-deep shadow-[inset_0_0_0_1.5px_var(--color-blue)]";
+  const rowOn = "!bg-mist !text-ink shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]";
 
   return (
     <div className="flex flex-col gap-8">
       {/* Category */}
       <fieldset className="flex flex-col gap-2">
-        <legend className="t-mono mb-2 text-graphite">{c.service}</legend>
+        <legend className="mb-2 text-[14px] font-semibold text-ink">{c.service}</legend>
         <button type="button" className={`${rowBase} ${!f.categorie ? rowOn : ""}`} aria-pressed={!f.categorie} onClick={() => update({ categorie: null })}>
           <Icon name="grid" size={20} />
           <span className="flex-1">{c.allCategories}</span>
-          <span className="t-mono text-graphite">{total}</span>
+          <span className="text-[13px] text-graphite">{total}</span>
         </button>
         {categories.map((cat) => {
           const on = f.categorie === cat.slug;
@@ -343,7 +343,7 @@ function FilterPanel({
             <button key={cat.slug} type="button" className={`${rowBase} ${on ? rowOn : ""}`} aria-pressed={on} onClick={() => update({ categorie: on ? null : cat.slug })}>
               <Icon name={cat.slug as IconName} size={20} />
               <span className="flex-1">{cat.label}</span>
-              <span className="t-mono text-graphite">{cat.count}</span>
+              <span className="text-[13px] text-graphite">{cat.count}</span>
             </button>
           );
         })}
@@ -352,7 +352,7 @@ function FilterPanel({
       {/* Brand */}
       {brands.length > 1 && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="t-mono mb-3 text-graphite">{c.brand}</legend>
+          <legend className="mb-3 text-[14px] font-semibold text-ink">{c.brand}</legend>
           <div className="grid grid-cols-3 gap-2">
             {brands.map((b) => {
               const on = f.merk.includes(b.id);
@@ -365,7 +365,7 @@ function FilterPanel({
                   title={b.label}
                   onClick={() => toggleBrand(b.id)}
                   className={`group grid h-16 place-items-center rounded-[var(--radius-sm)] px-2 shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] transition-[background-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)] ${
-                    on ? "!bg-sky !shadow-[inset_0_0_0_2px_var(--color-blue)]" : "bg-white"
+                    on ? "!bg-mist !shadow-[inset_0_0_0_1.5px_var(--color-blue)]" : "bg-white"
                   }`}
                 >
                   {b.logo ? (
@@ -378,7 +378,7 @@ function FilterPanel({
                       style={{ width: b.w, height: "auto", maxWidth: "100%" }}
                     />
                   ) : (
-                    <span className="t-mono text-center text-[10px] leading-tight text-slate">{b.label}</span>
+                    <span className="text-center text-[11px] font-medium leading-tight text-slate">{b.label}</span>
                   )}
                 </button>
               );
@@ -448,7 +448,7 @@ function PriceSlider({
   const toggleId = `${idPrefix}-onrequest`;
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="t-mono mb-3 text-graphite">{c.priceTitle}</legend>
+      <legend className="mb-3 text-[14px] font-semibold text-ink">{c.priceTitle}</legend>
       <p className="t-num text-[17px] tabular-nums" aria-live="polite">
         {fmt.format(lo)} <span className="text-graphite">–</span> {fmt.format(hi)}
       </p>

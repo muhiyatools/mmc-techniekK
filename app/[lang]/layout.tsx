@@ -1,7 +1,7 @@
 /* The draft-mode exit is a route handler that redirects, so it has to be a plain link. */
 /* eslint-disable @next/next/no-html-link-for-pages */
 import type { Metadata, Viewport } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
@@ -17,15 +17,14 @@ import { getDict } from "@/lib/i18n/ui";
 import { SITE_URL } from "@/lib/site";
 import "../globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: "500", variable: "--font-plex-mono", display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-figtree", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f6f8fa",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -57,8 +56,8 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const preview = (await draftMode()).isEnabled;
 
   return (
-    <html lang={htmlLang[lang]} className={`${archivo.variable} ${plexMono.variable}`}>
-      <body className="bg-white text-ink">
+    <html lang={htmlLang[lang]} className={`${figtree.variable}`}>
+      <body className="bg-base text-ink">
         <a href="#main" className="sr-only z-[100] rounded-full bg-ink px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           {d.skip}
         </a>
@@ -71,7 +70,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
         <Footer lang={lang} nav={nav} settings={settings} legal={legal} />
         <MobileActionBar lang={lang} nav={nav} />
         {preview && (
-          <a href="/api/draft/disable" className="t-mono fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-white shadow-[var(--shadow-float)] lg:bottom-6">
+          <a href="/api/draft/disable" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white shadow-[var(--shadow-float)] lg:bottom-6">
             Voorbeeld met concepten · stoppen
           </a>
         )}

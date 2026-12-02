@@ -16,7 +16,7 @@ export function ProductGallery({ lang, images, name }: { lang: Locale; images: M
   }
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
+      <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
         <div key={current.id} className="fade-up absolute inset-8 sm:inset-12">
           <Photo media={current} lang={lang} sizes="(min-width: 1024px) 50vw, 100vw" priority={active === 0} fit="contain" quality={80} />
         </div>
@@ -31,7 +31,7 @@ export function ProductGallery({ lang, images, name }: { lang: Locale; images: M
                 aria-current={i === active}
                 aria-label={`${i + 1} / ${images.length}`}
                 className={`relative block size-20 overflow-hidden rounded-[var(--radius-sm)] border bg-white transition-[border-color,box-shadow] duration-[var(--dur-fast)] ${
-                  i === active ? "border-blue shadow-[0_0_0_3px_var(--color-sky)]" : "border-line hover:border-line-strong"
+                  i === active ? "border-blue shadow-[0_0_0_3px_var(--color-mist)]" : "border-line hover:border-line-strong"
                 }`}
               >
                 <span className="absolute inset-2">
@@ -55,7 +55,7 @@ export function VariantPicker({ lang, variants, quoteHref }: { lang: Locale; var
     <div className="flex flex-col gap-6">
       {variants.length > 0 && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="t-mono mb-3 text-graphite">{d.catalog.variants}</legend>
+          <legend className="mb-3 text-[14px] font-semibold text-ink">{d.catalog.variants}</legend>
           <div className="flex flex-wrap gap-2">
             {variants.map((v) => (
               <button key={v} type="button" className="chip" aria-pressed={variant === v} onClick={() => setVariant(variant === v ? null : v)}>

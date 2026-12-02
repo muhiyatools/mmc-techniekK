@@ -33,7 +33,7 @@ export function SectionHeading({
 export function Meta({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <dt className="t-mono text-graphite">{label}</dt>
+      <dt className="text-[13px] text-graphite">{label}</dt>
       <dd className="text-ink">{children}</dd>
     </div>
   );

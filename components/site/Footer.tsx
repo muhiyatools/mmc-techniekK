@@ -25,7 +25,7 @@ export function Footer({ lang, nav, settings, legal }: { lang: Locale; nav: NavM
   const linkCls = "text-[15px] text-on-dark transition-colors hover:text-white";
 
   return (
-    <footer className="on-dark bg-ink pb-[calc(32px+var(--bar-h)+var(--safe-bottom))] pt-16 text-white sm:pt-[88px] lg:pb-8">
+    <footer className="on-dark bg-ink pb-8 pt-16 text-white sm:pt-[88px]">
       <div className="wrap flex flex-col gap-14 sm:gap-16">
         <div className="border-b border-on-dark-line pb-12 sm:pb-14">
           <Image src="/brand/logo-dark.svg" alt="MMC Techniek B.V." width={182} height={84} className="h-14 w-auto sm:h-[72px]" />
@@ -33,7 +33,7 @@ export function Footer({ lang, nav, settings, legal }: { lang: Locale; nav: NavM
 
         <div className="grid grid-cols-1 gap-10 xs:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.3fr]">
           <nav aria-label={d.footer.services} className="flex flex-col gap-3">
-            <h2 className="t-mono text-on-dark-muted">{d.footer.services}</h2>
+            <h2 className="text-[14px] font-semibold text-white">{d.footer.services}</h2>
             {nav.services.map((s) => (
               <Link key={s.slug} href={href(lang, `/diensten/${s.slug}`)} className={linkCls}>
                 {s.title}
@@ -41,7 +41,7 @@ export function Footer({ lang, nav, settings, legal }: { lang: Locale; nav: NavM
             ))}
           </nav>
           <nav aria-label={d.footer.company} className="flex flex-col gap-3">
-            <h2 className="t-mono text-on-dark-muted">{d.footer.company}</h2>
+            <h2 className="text-[14px] font-semibold text-white">{d.footer.company}</h2>
             {company.map((l) => (
               <Link key={l.path} href={href(lang, l.path)} className={linkCls}>
                 {l.label}
@@ -49,7 +49,7 @@ export function Footer({ lang, nav, settings, legal }: { lang: Locale; nav: NavM
             ))}
           </nav>
           <div className="flex flex-col gap-3">
-            <h2 className="t-mono text-on-dark-muted">{d.footer.contact}</h2>
+            <h2 className="text-[14px] font-semibold text-white">{d.footer.contact}</h2>
             <a href={c.maps_url} target="_blank" rel="noopener noreferrer" className={linkCls}>
               {c.street}
               <br />
@@ -64,13 +64,13 @@ export function Footer({ lang, nav, settings, legal }: { lang: Locale; nav: NavM
             <span className="text-[15px] text-on-dark">{t(settings.hours, lang)}</span>
           </div>
           <div className="flex flex-col gap-3">
-            <h2 className="t-mono text-on-dark-muted">{d.footer.certified}</h2>
+            <h2 className="text-[14px] font-semibold text-white">{d.footer.certified}</h2>
             <CertLogos names={settings.certifications} height={40} tile />
           </div>
         </div>
 
         <div className="flex flex-wrap justify-between gap-4 border-t border-on-dark-line pt-6">
-          <span className="t-mono leading-relaxed text-on-dark-muted">
+          <span className="text-[13px] leading-relaxed text-on-dark-muted">
             © {new Date().getFullYear()} {settings.company.name} · KvK {settings.company.kvk} · {d.contact.btw} {settings.company.btw}
           </span>
           <span className="flex gap-6">

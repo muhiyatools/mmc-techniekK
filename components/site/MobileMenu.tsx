@@ -62,7 +62,7 @@ export function MobileMenu({ lang, nav, open, onClose, bare }: { lang: Locale; n
 
       <nav aria-label={d.nav.main} className="wrap relative flex flex-col pt-3">
         <div className="border-b border-on-dark-line pb-4">
-          <p className="menu-item flex min-h-14 items-center justify-between text-[28px] font-bold tracking-[-0.02em] text-signal [font-stretch:118%]" style={{ "--i": 0 } as React.CSSProperties}>
+          <p className="menu-item flex min-h-14 items-center justify-between text-[28px] font-semibold tracking-[-0.02em] text-signal" style={{ "--i": 0 } as React.CSSProperties}>
             {d.nav.services}
           </p>
           <ul className="grid grid-cols-2 gap-2">
@@ -87,7 +87,7 @@ export function MobileMenu({ lang, nav, open, onClose, bare }: { lang: Locale; n
             href={href(lang, l.path)}
             onClick={onClose}
             aria-current={bare === l.path ? "page" : undefined}
-            className="menu-item flex min-h-[60px] items-center justify-between border-b border-on-dark-line text-[26px] font-bold tracking-[-0.02em] [font-stretch:118%] aria-[current=page]:text-signal"
+            className="menu-item flex min-h-[60px] items-center justify-between border-b border-on-dark-line text-[26px] font-semibold tracking-[-0.02em] aria-[current=page]:text-signal"
             style={{ "--i": i + 8 } as React.CSSProperties}
           >
             {l.label}
@@ -118,7 +118,7 @@ export function MobileMenu({ lang, nav, open, onClose, bare }: { lang: Locale; n
             <Icon name="arrow" />
           </span>
         </Link>
-        <p className="t-mono pt-1.5 text-center text-on-dark-muted">
+        <p className="text-[13px] pt-1.5 text-center text-on-dark-muted">
           {nav.certifications.join(" · ")} · {d.trust.since(nav.founded).toLowerCase()}
         </p>
       </div>

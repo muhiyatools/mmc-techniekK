@@ -144,9 +144,9 @@ export function QuoteWizard({ lang, nav, prefill }: { lang: Locale; nav: Pick<Na
         </h1>
         <p className="max-w-[420px] text-[17px] leading-relaxed text-slate">{w.doneText}</p>
         <div className="mt-2 flex w-full max-w-[460px] flex-col gap-2 rounded-[18px] bg-paper p-5 text-left">
-          <span className="t-mono text-graphite">{w.yourRequest}</span>
+          <span className="text-[13px] text-graphite">{w.yourRequest}</span>
           <span className="font-semibold">{summary}</span>
-          <span className="t-mono text-graphite">
+          <span className="text-[13px] text-graphite">
             {w.reference} {done}
           </span>
         </div>
@@ -178,7 +178,7 @@ export function QuoteWizard({ lang, nav, prefill }: { lang: Locale; nav: Pick<Na
         </button>
         <ProgressRing fraction={fraction} />
         <div className="flex flex-col">
-          <span className="t-mono text-blue" aria-live="polite">
+          <span className="text-[13px] text-blue" aria-live="polite">
             {w.step(step, STEPS)}
           </span>
           <span className="text-[15px] font-semibold">{w.title}</span>
@@ -204,7 +204,7 @@ export function QuoteWizard({ lang, nav, prefill }: { lang: Locale; nav: Pick<Na
             </div>
             {prefill.product && (
               <p className="flex flex-wrap items-center gap-2 rounded-[var(--radius-sm)] bg-sky px-4 py-3 text-[15px] text-blue-deep">
-                <span className="t-mono">{w.product}</span>
+                <span className="text-[13px]">{w.product}</span>
                 <span className="font-semibold">{prefill.product.name}</span>
                 {prefill.variant && <span>· {prefill.variant}</span>}
               </p>

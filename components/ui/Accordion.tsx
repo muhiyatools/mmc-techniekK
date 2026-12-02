@@ -25,7 +25,7 @@ export function Accordion({ items, defaultOpen = null, size = "md" }: { items: A
                 aria-expanded={isOpen}
                 aria-controls={panel}
                 onClick={() => setOpen(isOpen ? null : item.id)}
-                className={`flex w-full items-center justify-between gap-6 text-left font-semibold [font-stretch:104%] ${size === "sm" ? "py-5 text-[17px]" : "py-6 text-[17px] sm:text-[19px]"}`}
+                className={`flex w-full items-center justify-between gap-6 text-left font-semibold ${size === "sm" ? "py-5 text-[17px]" : "py-6 text-[17px] sm:text-[19px]"}`}
               >
                 <span>{item.title}</span>
                 <span className="pm">

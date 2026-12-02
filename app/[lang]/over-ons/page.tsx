@@ -60,7 +60,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/over-ons"
                   <div className="tile relative aspect-[4/5] rounded-[var(--radius-tile)]">{m.media && <Photo media={m.media} lang={lang} sizes="(min-width: 1024px) 25vw, 50vw" />}</div>
                   <div className="flex flex-col gap-1">
                     <span className="t-h3 text-[19px]">{m.name}</span>
-                    <span className="t-mono text-graphite">{t(m.role, lang)}</span>
+                    <span className="text-[13px] text-graphite">{t(m.role, lang)}</span>
                   </div>
                 </li>
               ))}

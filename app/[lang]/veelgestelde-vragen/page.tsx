@@ -49,9 +49,9 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/veelgesteld
       </section>
       <section className="pb-[var(--section)]">
         <div className="wrap">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[var(--radius-card)] bg-paper p-8 sm:p-12" data-reveal>
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[var(--radius-card)] bg-mist p-8 sm:p-12" data-reveal>
             <div className="flex max-w-[520px] flex-col gap-2">
-              <h2 className="t-h3 text-[clamp(24px,2.6vw,32px)] font-[750] [font-stretch:115%]">{d.faq.notListed}</h2>
+              <h2 className="t-h3 text-[clamp(22px,2.2vw,30px)]">{d.faq.notListed}</h2>
               <p className="text-slate">{d.faq.notListedText}</p>
             </div>
             <div className="flex flex-wrap gap-3">

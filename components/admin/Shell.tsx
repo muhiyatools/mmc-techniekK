@@ -82,7 +82,7 @@ export function Shell({ groups, user, newLeads, canSeeLeads, children }: { group
     <Link href="/admin" className="flex items-center gap-2.5 px-2 pb-3 pt-1">
       <Image src="/brand/mark.svg" alt="" width={30} height={30} />
       <span className="flex flex-col">
-        <span className="text-[15px] font-bold text-white [font-stretch:118%]">MMC Beheer</span>
+        <span className="text-[15px] font-bold text-white">MMC Beheer</span>
         <span className="t-mono text-[10px] text-admin-muted">mmctechniek.nl</span>
       </span>
     </Link>
@@ -101,7 +101,7 @@ export function Shell({ groups, user, newLeads, canSeeLeads, children }: { group
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-ink px-4 lg:hidden">
           <Link href="/admin" className="flex items-center gap-2">
             <Image src="/brand/mark.svg" alt="" width={26} height={26} />
-            <span className="font-bold text-white [font-stretch:118%]">MMC Beheer</span>
+            <span className="font-bold text-white">MMC Beheer</span>
           </Link>
           <button type="button" onClick={() => setOpen(true)} aria-label="Menu openen" aria-expanded={open} className="relative grid size-10 place-items-center rounded-lg text-white hover:bg-white/10">
             <Icon name="menu" size={20} />
@@ -146,7 +146,7 @@ export function AdminHeader({ crumbs, title, description, actions }: { crumbs?: 
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[24px] font-[750] tracking-[-0.02em] [font-stretch:118%]">{title}</h1>
+          <h1 className="text-[24px] font-[750] tracking-[-0.02em]">{title}</h1>
           {description && <p className="text-graphite">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

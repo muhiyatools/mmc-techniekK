@@ -117,7 +117,7 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <span className="t-mono text-graphite">{lead.ref}</span>
-            <h2 className="truncate text-[20px] font-bold [font-stretch:112%]">{lead.name}</h2>
+            <h2 className="truncate text-[20px] font-bold">{lead.name}</h2>
             <span className="text-graphite">
               {lead.kind === "contact" ? "Contactbericht" : "Offerteaanvraag"} · {relativeTime(lead.created_at)}
             </span>

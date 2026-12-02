@@ -51,8 +51,8 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
     <>
       {/* 1. HERO: text left, photo right */}
       <section className="pb-12 pt-8 sm:pb-16 sm:pt-12">
-        <div className="wrap grid items-stretch gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
-          <div className="flex flex-col justify-between gap-12">
+        <div className="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 xl:gap-24">
+          <div className="flex flex-col gap-8 sm:gap-10">
             <Breadcrumbs
               lang={lang}
               items={[
@@ -61,6 +61,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
               ]}
             />
             <div className="flex flex-col gap-6">
+              <p className="t-eyebrow fade-up">{b.heroLabel}</p>
               <h1 className="t-h1 fade-up">{page ? t(page.title, lang) : b.title}</h1>
               {intro && (
                 <p className="t-lead fade-up max-w-[560px] 3xl:max-w-[680px]" style={{ "--d": "120ms" } as React.CSSProperties}>
@@ -77,9 +78,8 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
             </div>
           </div>
           {hero && (
-            <div className="tile fade-up relative min-h-[360px] rounded-[var(--radius-tile)] sm:min-h-[480px] sm:rounded-[var(--radius-card)] lg:min-h-[560px]" style={{ "--d": "160ms" } as React.CSSProperties}>
+            <div className="tile organic hero-media relative aspect-[4/3] w-full lg:aspect-auto lg:h-[clamp(420px,34vw,600px)]">
               <Photo media={hero} lang={lang} priority sizes="(min-width: 1024px) 45vw, 100vw" quality={80} />
-              <span className="t-mono spec-tag absolute bottom-4 left-4">{b.heroLabel}</span>
             </div>
           )}
         </div>
@@ -88,7 +88,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
       {/* 2. WHAT WE DO FOR BUSINESSES */}
       <section className="section-y pt-8 sm:pt-12" aria-labelledby="offer-title">
         <div className="wrap flex flex-col gap-10 sm:gap-12">
-          <h2 id="offer-title" className="t-h2 max-w-[820px] 3xl:max-w-[1100px]" data-reveal>
+          <h2 id="offer-title" className="t-h2 max-w-[820px]" data-reveal>
             {b.offerTitle}
           </h2>
           <ul className="grid gap-4 md:grid-cols-2 md:gap-5">
@@ -97,7 +97,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
               const link = svc ? href(lang, `/diensten/${svc.slug}`) : null;
               const body = (
                 <>
-                  <span className="grid size-14 flex-none place-items-center rounded-full bg-sky text-blue transition-colors duration-[var(--dur)] ease-[var(--ease-out)] group-hover:bg-blue group-hover:text-white">
+                  <span className="grid size-14 flex-none place-items-center rounded-full bg-mist text-blue transition-colors duration-[var(--dur)] ease-[var(--ease-out)] group-hover:bg-signal group-hover:text-ink">
                     <Icon name={o.icon as IconName} size={26} strokeWidth={1.5} />
                   </span>
                   <span className="flex flex-col items-start gap-3">
@@ -117,7 +117,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
               return (
                 <li key={o.title} data-reveal style={{ "--i": i } as React.CSSProperties}>
                   {link ? (
-                    <Link href={link} className={`${cls} hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_18px_36px_-24px_rgb(15_27_38/0.35)]`}>
+                    <Link href={link} className={`${cls} hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-float)]`}>
                       {body}
                     </Link>
                   ) : (
@@ -172,11 +172,11 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
                 <h3 className="t-h3 text-[24px]">{c.name}</h3>
                 <dl className="flex flex-col gap-5">
                   <div className="flex flex-col gap-1.5">
-                    <dt className="t-mono text-graphite">{b.certsMeans}</dt>
+                    <dt className="text-[14px] font-semibold text-ink">{b.certsMeans}</dt>
                     <dd className="text-[16px] leading-relaxed text-ink">{c.means[lang]}</dd>
                   </div>
                   <div className="flex flex-col gap-1.5 border-t border-line pt-5">
-                    <dt className="t-mono text-graphite">{b.certsFor}</dt>
+                    <dt className="text-[14px] font-semibold text-ink">{b.certsFor}</dt>
                     <dd className="text-[16px] leading-relaxed text-slate">{c.business[lang]}</dd>
                   </div>
                 </dl>
@@ -192,27 +192,27 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
       </section>
 
       {/* 5. HOW A BUSINESS JOB RUNS (dark, single-line diagram) */}
-      <section className="on-dark section-y bg-ink text-white" aria-labelledby="biz-process-title">
+      <section className="section-y bg-paper" aria-labelledby="biz-process-title">
         <div className="wrap flex flex-col gap-12 sm:gap-16">
-          <h2 id="biz-process-title" className="t-h2 max-w-[820px] 3xl:max-w-[1100px]" data-reveal>
+          <h2 id="biz-process-title" className="t-h2 max-w-[820px]" data-reveal>
             {b.processTitle}
           </h2>
           <ol className="relative grid gap-8 pl-16 sm:grid-cols-2 sm:pl-0 lg:grid-cols-4" data-reveal>
-            <span aria-hidden="true" className="absolute bottom-8 left-[21px] top-2 w-[1.5px] bg-on-dark-line sm:hidden lg:bottom-auto lg:left-0 lg:right-0 lg:top-[27px] lg:block lg:h-[1.5px] lg:w-auto" />
+            <span aria-hidden="true" className="absolute bottom-8 left-[21px] top-2 w-[1.5px] bg-mist-deep sm:hidden lg:bottom-auto lg:left-0 lg:right-0 lg:top-[24px] lg:block lg:h-[1.5px] lg:w-auto" />
             {b.steps.map((step, i) => {
               const last = i === b.steps.length - 1;
               return (
                 <li key={step.title} className="relative flex flex-col gap-3 sm:gap-4">
                   <span
                     aria-hidden="true"
-                    className={`absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-14 ${
-                      last ? "bg-signal text-ink" : "bg-ink text-white shadow-[inset_0_0_0_1.5px_var(--color-on-dark-ring)]"
+                    className={`absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-12 ${
+                      last ? "bg-signal text-ink" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]"
                     }`}
                   >
-                    {last ? <Icon name="loop" size={22} /> : <span className="t-mono">{String(i + 1).padStart(2, "0")}</span>}
+                    {last ? <Icon name="loop" size={22} /> : <span>{i + 1}</span>}
                   </span>
-                  <h3 className="t-h3 text-[19px] sm:text-[22px]">{step.title}</h3>
-                  <p className="text-[15px] leading-relaxed text-on-dark sm:text-[16px]">{step.text}</p>
+                  <h3 className="t-h3 text-[19px] sm:text-[21px]">{step.title}</h3>
+                  <p className="text-[15px] leading-relaxed text-slate sm:text-[16px]">{step.text}</p>
                 </li>
               );
             })}

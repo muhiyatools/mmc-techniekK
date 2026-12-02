@@ -19,7 +19,7 @@ export default function NotFound() {
   return (
     <section className="section-y">
       <div className="wrap flex max-w-[760px] flex-col items-start gap-6">
-        <span className="t-mono text-graphite">404</span>
+        <span className="t-eyebrow">404</span>
         <h1 className="t-h1">{d.notFound.title}</h1>
         <p className="t-lead">{d.notFound.text}</p>
         <ul className="flex flex-wrap gap-2">

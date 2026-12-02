@@ -11,7 +11,7 @@ export default async function NoAccessPage() {
   return (
     <main className="grid min-h-dvh place-items-center bg-paper p-4">
       <div className="flex w-full max-w-[440px] flex-col gap-4 rounded-[20px] border border-line bg-white p-8">
-        <h1 className="text-[22px] font-bold [font-stretch:118%]">Geen toegang tot dit onderdeel</h1>
+        <h1 className="text-[22px] font-bold">Geen toegang tot dit onderdeel</h1>
         <p className="text-slate">
           {user.active
             ? "Uw rol geeft geen toegang tot deze pagina. Vraag de eigenaar om uw rechten aan te passen."

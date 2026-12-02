@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
         <div className="mb-7 flex items-center gap-3">
           <Image src="/brand/mark.svg" alt="" width={36} height={36} />
           <div className="flex flex-col">
-            <h1 className="text-[20px] font-bold [font-stretch:118%]">MMC Beheer</h1>
+            <h1 className="text-[20px] font-bold">MMC Beheer</h1>
             <span className="t-mono text-graphite">mmctechniek.nl</span>
           </div>
         </div>

@@ -74,20 +74,20 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/aanbod/
                     b.logo_path ? (
                       <Image key={b.id} src={b.logo_path} alt={b.name} width={120} height={28} className="h-6 w-auto opacity-70" />
                     ) : (
-                      <span key={b.id} className="t-mono text-graphite">
+                      <span key={b.id} className="text-[13px] text-graphite">
                         {b.name}
                       </span>
                     ),
                   )}
-                  <Link href={href(lang, `/diensten/${product.service.slug}`)} className="t-mono rounded-md bg-paper px-2.5 py-1.5 text-slate transition-colors hover:text-ink">
+                  <Link href={href(lang, `/diensten/${product.service.slug}`)} className="pill-chip bg-white transition-colors hover:text-ink">
                     {t(product.service.title, lang)}
                   </Link>
                 </div>
-                <h1 className="t-h1 text-[clamp(34px,4.4vw,88px)]">{product.name}</h1>
+                <h1 className="t-h1 text-[clamp(32px,3.6vw,56px)]">{product.name}</h1>
                 <p className="t-lead">{t(product.summary, lang)}</p>
               </div>
 
-              <div className="flex flex-col gap-1 border-y border-line py-5">
+              <div className="flex flex-col gap-1 border-y border-line py-5" data-reveal>
                 <span className="text-[22px] font-semibold">{price ?? d.catalog.priceOnRequest}</span>
                 {price && t(product.price_note, lang) && <span className="text-sm text-graphite">{t(product.price_note, lang)}</span>}
               </div>
@@ -100,7 +100,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/aanbod/
 
               {specs.length > 0 && (
                 <div className="flex flex-col gap-3 border-t border-line pt-6">
-                  <h2 className="t-mono text-graphite">{d.catalog.specs}</h2>
+                  <h2 className="text-[14px] font-semibold text-ink">{d.catalog.specs}</h2>
                   <ul className="grid gap-x-6 sm:grid-cols-2">
                     {specs.map((s) => (
                       <li key={s} className="flex items-start gap-3 border-b border-line py-3 text-[15px] text-ink">

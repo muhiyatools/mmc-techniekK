@@ -163,7 +163,7 @@ function Kpi({ label, value, note, tone, href }: { label: string; value: number;
   const body = (
     <>
       <span className="t-mono text-graphite">{label}</span>
-      <b className="text-[30px] font-[800] leading-none tabular-nums [font-stretch:120%]">{value}</b>
+      <b className="text-[30px] font-[800] leading-none tabular-nums">{value}</b>
       {note && <span className={`text-[12px] ${tone === "new" ? "text-st-new" : "text-graphite"}`}>{note}</span>}
     </>
   );

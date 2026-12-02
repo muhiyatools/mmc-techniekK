@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
@@ -16,7 +16,7 @@ export type Crumb = { name: string; path: string };
 export function Breadcrumbs({ lang, items }: { lang: Locale; items: Crumb[] }) {
   return (
     <>
-      <nav aria-label="Breadcrumb" className="t-mono text-graphite">
+      <nav aria-label="Breadcrumb" className="text-[13px] text-graphite">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {items.map((c, i) => (
             <li key={c.path} className="flex items-center gap-2">
@@ -39,32 +39,77 @@ export function Breadcrumbs({ lang, items }: { lang: Locale; items: Crumb[] }) {
   );
 }
 
-/** Top of an inner page: breadcrumbs, H1, lead, optional aside. */
-export function PageIntro({ lang, crumbs, title, lead, aside, children, transitionName }: { lang: Locale; crumbs: Crumb[]; title: ReactNode; lead?: ReactNode; aside?: ReactNode; children?: ReactNode; transitionName?: string }) {
-  const h1 = <h1 className="t-h1">{title}</h1>;
+/**
+ * Top of an inner page: breadcrumbs, H1, lead, optional actions.
+ * With `media` the intro becomes two columns (text left, image or diagram right) on large screens.
+ */
+export function PageIntro({
+  lang,
+  crumbs,
+  title,
+  lead,
+  aside,
+  children,
+  eyebrow,
+  media,
+  compactMeta,
+  compact,
+}: {
+  lang: Locale;
+  crumbs: Crumb[];
+  title: ReactNode;
+  lead?: ReactNode;
+  aside?: ReactNode;
+  children?: ReactNode;
+  eyebrow?: ReactNode;
+  /** Image or diagram shown beside the text on lg+, below it on small screens. */
+  media?: ReactNode;
+  /** Small text on the right of the heading row (e.g. a result count); only without `media`. */
+  compactMeta?: ReactNode;
+  /** Slim header for list pages: smaller heading, tighter spacing. */
+  compact?: boolean;
+}) {
+  const h1 = <h1 className={compact ? "t-h1 text-[clamp(32px,3.4vw,56px)]" : "t-h1"}>{title}</h1>;
+  const leadEl = lead && <p className="t-lead max-w-[620px] 3xl:max-w-[720px]">{lead}</p>;
+
+  if (media) {
+    return (
+      <section className="pb-12 pt-6 sm:pb-16 sm:pt-10 lg:pb-20">
+        <div className="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 xl:gap-24">
+          <div className="flex flex-col gap-6 sm:gap-7">
+            <Breadcrumbs lang={lang} items={crumbs} />
+            <div className="fade-up flex flex-col gap-5">
+              {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
+              {h1}
+              {leadEl}
+            </div>
+            {aside && (
+              <div className="fade-up flex flex-wrap items-center gap-x-6 gap-y-3" style={{ "--d": "140ms" } as React.CSSProperties}>
+                {aside}
+              </div>
+            )}
+            {children}
+          </div>
+          <div className="hero-media min-w-0">{media}</div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="pb-12 pt-8 sm:pb-16 sm:pt-12">
-      <div className="wrap flex flex-col gap-7">
+    <section className={compact ? "pb-6 pt-5 sm:pb-8 sm:pt-6" : "pb-10 pt-6 sm:pb-14 sm:pt-10"}>
+      <div className={`wrap flex flex-col ${compact ? "gap-4" : "gap-6"}`}>
         <Breadcrumbs lang={lang} items={crumbs} />
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-          <div className={`${transitionName ? "" : "fade-up "}flex max-w-[820px] flex-col gap-5 3xl:max-w-[1180px]`}>
-            {/* A named heading morphs from the link that led here (see ServicesLoop). */}
-            {transitionName ? (
-              <ViewTransition name={transitionName} share="morph" default="none">
-                {h1}
-              </ViewTransition>
-            ) : (
-              h1
-            )}
-            {lead && (
-              <p className={`t-lead max-w-[620px] 3xl:max-w-[780px] ${transitionName ? "fade-up" : ""}`} style={transitionName ? ({ "--d": "140ms" } as React.CSSProperties) : undefined}>
-                {lead}
-              </p>
-            )}
+          <div className={`fade-up flex max-w-[820px] flex-col ${compact ? "gap-2" : "gap-4"} 3xl:max-w-[1000px]`}>
+            {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
+            {h1}
+            {leadEl}
           </div>
-          {aside && (
+          {(aside || compactMeta) && (
             <div className="fade-up flex flex-col gap-3" style={{ "--d": "120ms" } as React.CSSProperties}>
               {aside}
+              {compactMeta}
             </div>
           )}
         </div>
@@ -74,27 +119,21 @@ export function PageIntro({ lang, crumbs, title, lead, aside, children, transiti
   );
 }
 
-/** Closing call to action on inner pages (blue panel). */
+/** Closing call to action on inner pages (soft mist panel). */
 export function CtaPanel({ lang, title, text, quoteHref, phone, phoneDisplay }: { lang: Locale; title: string; text: string; quoteHref?: string; phone: string; phoneDisplay: string }) {
   const d = getDict(lang);
   return (
     <section className="pb-[var(--section)]">
       <div className="wrap">
-        <div className="on-blue relative overflow-hidden rounded-[24px] bg-blue px-6 py-10 text-white sm:rounded-[var(--radius-panel)] sm:px-14 sm:py-14" data-reveal>
-          <svg aria-hidden="true" viewBox="0 0 400 400" className="pointer-events-none absolute -right-24 -top-32 w-[420px] text-white opacity-[0.16]">
-            <circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="200" cy="200" r="130" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 8" />
-          </svg>
+        <div className="panel-mist relative overflow-hidden rounded-[24px] px-6 py-10 sm:rounded-[var(--radius-panel)] sm:px-14 sm:py-14" data-reveal>
           <div className="relative flex flex-wrap items-end justify-between gap-8">
             <div className="flex max-w-[620px] flex-col gap-4">
-              <h2 className="t-h2 text-[clamp(30px,3.6vw,72px)]">{title}</h2>
-              <p className="text-[17px] leading-relaxed text-on-blue">{text}</p>
+              <h2 className="t-h2">{title}</h2>
+              <p className="text-[17px] leading-relaxed text-slate">{text}</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <ButtonLink href={quoteHref ?? href(lang, "/offerte")} variant="white">
-                {d.cta.quote}
-              </ButtonLink>
-              <a href={`tel:${phone}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+              <ButtonLink href={quoteHref ?? href(lang, "/offerte")}>{d.cta.quote}</ButtonLink>
+              <a href={`tel:${phone}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
                 <Icon name="phone" />
                 {phoneDisplay}
               </a>
@@ -113,7 +152,7 @@ export function formatPrice(p: Pick<Product, "price_from" | "price_to">, lang: L
   return null;
 }
 
-/** Catalog card: product shot on white, name, brand, summary, price or "on request". */
+/** Catalog card: product shot on a soft panel, brand, name, summary, price or "on request". */
 export function ProductCard({ lang, product, priority, image = product.media }: { lang: Locale; product: Product; priority?: boolean; image?: Product["media"] }) {
   const d = getDict(lang);
   const price = formatPrice(product, lang);
@@ -121,41 +160,42 @@ export function ProductCard({ lang, product, priority, image = product.media }: 
   return (
     <Link
       href={href(lang, `/aanbod/${product.slug}`)}
-      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-tile)] border border-line bg-white transition-[border-color,transform,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_18px_36px_-24px_rgb(15_27_38/0.35)]"
+      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-tile)] border border-line bg-white transition-[border-color,transform,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-float)]"
     >
-      <div className="relative aspect-[4/3] border-b border-line bg-white">
+      <div className="relative aspect-[4/3] overflow-hidden bg-paper">
         {image ? (
-          <div className="absolute inset-6 transition-transform duration-[800ms] ease-[var(--ease-out)] group-hover:scale-[1.035]">
+          <div className="absolute inset-6 transition-transform duration-[800ms] ease-[var(--ease-out)] group-hover:scale-[1.03]">
             <Photo media={image} lang={lang} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" priority={priority} decorative fit="contain" />
           </div>
         ) : (
-          // No product shot yet: a spec plate rather than an empty box.
-          <div className="absolute inset-0 grid place-items-center bg-paper [background-image:repeating-linear-gradient(135deg,rgb(15_27_38/0.035)_0_1px,transparent_1px_9px)]">
+          // No product shot yet: a quiet placeholder rather than an empty box.
+          <div className="absolute inset-0 grid place-items-center">
             <span className="flex flex-col items-center gap-2.5 px-6 text-center">
               <Icon name={product.service.slug as never} size={26} strokeWidth={1.25} className="text-blue/70" />
-              <span className="text-[19px] font-[650] leading-tight text-ink/75 [font-stretch:112%]">{product.brands[0]?.name ?? product.name}</span>
+              <span className="text-[17px] font-semibold leading-tight text-ink/75">{product.brands[0]?.name ?? product.name}</span>
             </span>
           </div>
         )}
-        <span className="t-mono spec-tag absolute left-3 top-3 border border-line">{t(product.service.title, lang)}</span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
-        {product.brands[0] && (
-          <span className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1">
-            {product.brands.map((b) => {
-              if (!b.logo_path) return <span key={b.id} className="t-mono text-graphite">{b.name}</span>;
+        <span className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1">
+          {product.brands.length > 0 ? (
+            product.brands.map((b) => {
+              if (!b.logo_path) return <span key={b.id} className="text-[13px] font-medium text-graphite">{b.name}</span>;
               const size = opticalSize(logoSize(b.logo_path), 1700, 84, 22);
               return <Image key={b.id} src={b.logo_path} alt={b.name} width={size.w * 2} height={size.h * 2} className="opacity-70" style={{ width: size.w, height: "auto" }} />;
-            })}
-          </span>
-        )}
-        <h3 className="t-h3 text-[19px]">{product.name}</h3>
-        <p className="line-clamp-3 text-[15px] leading-relaxed text-slate">{t(product.summary, lang)}</p>
+            })
+          ) : (
+            <span className="text-[13px] font-medium text-graphite">{t(product.service.title, lang)}</span>
+          )}
+        </span>
+        <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">{product.name}</h3>
+        <p className="line-clamp-2 text-[15px] leading-relaxed text-slate">{t(product.summary, lang)}</p>
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <span className="flex flex-col gap-0.5">
             {price ? <span className="text-[15px] font-semibold text-ink">{price}</span> : <span className="text-[14px] font-medium text-slate">{d.catalog.priceOnRequest}</span>}
             {variants > 1 && (
-              <span className="t-mono text-graphite">
+              <span className="text-[13px] text-graphite">
                 {variants} {d.catalog.variants.toLowerCase()}
               </span>
             )}

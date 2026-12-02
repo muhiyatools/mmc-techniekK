@@ -43,7 +43,7 @@ export function ServiceDiagram({ slugs, active, label }: { slugs: string[]; acti
           <span
             key={slug}
             className={`absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full ${
-              on ? "bg-blue text-white shadow-[0_0_0_6px_var(--color-sky)]" : "bg-white text-graphite shadow-[inset_0_0_0_1.5px_var(--color-line-strong)]"
+              on ? "bg-signal text-ink shadow-[0_0_0_6px_var(--color-sky)]" : "bg-white text-graphite shadow-[inset_0_0_0_1.5px_var(--color-line-strong)]"
             }`}
             style={{ left: `${(q.x / 320) * 100}%`, top: `${(q.y / 320) * 100}%` }}
           >
@@ -52,7 +52,7 @@ export function ServiceDiagram({ slugs, active, label }: { slugs: string[]; acti
         );
       })}
       <span
-        className={`absolute left-1/2 top-1/2 grid size-[34%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full ${isCore ? "bg-ink text-white" : "bg-paper text-ink"}`}
+        className={`absolute left-1/2 top-1/2 grid size-[34%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full ${isCore ? "bg-signal text-ink" : "bg-paper text-ink"}`}
       >
         <Icon name={active as IconName} size={34} strokeWidth={1.5} />
       </span>

@@ -31,7 +31,7 @@ export function FaqSearch({ lang, groups }: { lang: Locale; groups: FaqGroup[] }
           {filtered.map((g) => (
             <a key={g.id} href={`#${g.id}`} className="flex items-center justify-between rounded-lg px-3 py-2 text-[15px] text-slate transition-colors hover:bg-paper hover:text-ink">
               {g.title}
-              <span className="t-mono text-graphite">{g.items.length}</span>
+              <span className="text-[13px] text-graphite">{g.items.length}</span>
             </a>
           ))}
         </nav>
@@ -42,8 +42,8 @@ export function FaqSearch({ lang, groups }: { lang: Locale; groups: FaqGroup[] }
         </p>
         {filtered.length === 0 && <p className="text-slate">{d.faq.none(query)}</p>}
         {filtered.map((g) => (
-          <section key={g.id} id={g.id} aria-labelledby={`${g.id}-h`} className="scroll-mt-[calc(var(--header-h)+24px)]">
-            <h2 id={`${g.id}-h`} className="t-mono mb-4 text-graphite">
+          <section key={g.id} id={g.id} aria-labelledby={`${g.id}-h`} className="scroll-mt-[calc(var(--header-h)+24px)]" data-reveal>
+            <h2 id={`${g.id}-h`} className="t-eyebrow mb-4">
               {g.title}
             </h2>
             <Accordion size="sm" defaultOpen={q && g.items.length < 4 ? g.items[0].id : null} items={g.items.map((i) => ({ id: i.id, title: i.q, content: <p>{i.a}</p> }))} />

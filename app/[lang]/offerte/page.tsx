@@ -46,7 +46,7 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/[l
   return (
     <section className="pb-[var(--section)] pt-8 sm:pt-12" data-wizard>
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
-        <aside className="hidden flex-col gap-8 lg:flex">
+        <aside className="hidden flex-col gap-8 lg:flex" data-reveal>
           <Breadcrumbs
             lang={lang}
             items={[
@@ -55,13 +55,13 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/[l
             ]}
           />
           <div className="flex flex-col gap-4">
-            <p className="t-h2 text-[clamp(36px,4vw,80px)]">{t(home.quote.title, lang)}</p>
+            <p className="t-h2">{t(home.quote.title, lang)}</p>
             <p className="t-lead">{t(home.quote.lead, lang)}</p>
           </div>
           <ol className="relative flex flex-col gap-6 border-l border-line pl-8">
             {home.process.steps.slice(0, 3).map((s, i) => (
               <li key={i} className="relative">
-                <span className="t-mono absolute -left-[49px] top-0 grid size-8 place-items-center rounded-full bg-white text-graphite shadow-[inset_0_0_0_1.5px_var(--color-line-strong)]">
+                <span className="text-[13px] absolute -left-[49px] top-0 grid size-8 place-items-center rounded-full bg-white font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-line-strong)]">
                   {i + 1}
                 </span>
                 <span className="block font-semibold">{t(s.title, lang)}</span>

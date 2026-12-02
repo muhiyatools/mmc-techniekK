@@ -16,7 +16,7 @@ export function SolarCoverage({ lang }: { lang: Locale }) {
             </h2>
             <p className="text-[17px] leading-relaxed text-slate">{d.map.lead}</p>
           </div>
-          <p className="t-mono text-graphite">{d.map.towns(COVERAGE_LOCATIONS.length)}</p>
+          <p className="text-[13px] text-graphite">{d.map.towns(COVERAGE_LOCATIONS.length)}</p>
         </div>
         <SolarMap lang={lang} />
       </div>

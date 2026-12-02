@@ -59,7 +59,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
       <header
         className={`sticky top-0 z-40 transition-[transform,background-color,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] ${
           hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
-        } ${scrolled ? "bg-white/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-[14px] backdrop-saturate-150" : "bg-white"}`}
+        } ${scrolled ? "bg-base/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-[14px] backdrop-saturate-150" : "bg-base"}`}
       >
         <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href={href(lang, "/")} className="flex items-center rounded-md" aria-label="MMC Techniek, home">
@@ -73,7 +73,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
                 key={l.path}
                 href={href(lang, l.path)}
                 aria-current={isActive(l.path) ? "page" : undefined}
-                className="rounded-full px-3.5 py-2.5 text-[15px] font-medium text-ink transition-colors duration-[var(--dur-fast)] hover:bg-paper aria-[current=page]:text-blue-deep"
+                className="rounded-full px-3.5 py-2.5 text-[15px] font-medium text-ink transition-colors duration-[var(--dur-fast)] hover:bg-paper aria-[current=page]:text-blue"
               >
                 {l.label}
               </Link>
@@ -94,7 +94,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
             </Link>
             <button
               type="button"
-              className="icon-btn bg-ink text-white shadow-none hover:bg-blue lg:hidden"
+              className="icon-btn bg-signal text-ink shadow-none hover:bg-signal-hover lg:hidden"
               aria-label={d.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"

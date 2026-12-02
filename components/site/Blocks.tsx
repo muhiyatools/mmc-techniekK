@@ -13,7 +13,7 @@ export function TrustStrip({ lang, settings, showCerts = true }: { lang: Locale;
     <div className={`grid grid-cols-2 border-y border-line ${showCerts ? "lg:grid-cols-[1.4fr_1fr_1fr_1fr]" : "lg:grid-cols-3"}`} data-reveal>
       {showCerts && (
       <div className={`${cell} col-span-2 border-b lg:col-span-1 lg:border-b-0 lg:pr-7`}>
-        <span className="t-mono text-graphite">{d.trust.certified}</span>
+        <span className="t-eyebrow">{d.trust.certified}</span>
         <CertLogos names={settings.certifications} height={40} className="pt-1" />
       </div>
       )}
@@ -28,7 +28,7 @@ export function TrustStrip({ lang, settings, showCerts = true }: { lang: Locale;
         <span className="text-sm text-slate">{d.trust.ownText}</span>
       </div>
       <div className={`${cell} col-span-2 border-t lg:col-span-1 lg:border-l lg:border-t-0 lg:px-7`}>
-        <span className="t-mono text-graphite">{d.trust.area}</span>
+        <span className="t-eyebrow">{d.trust.area}</span>
         <span className="text-[15px] font-medium leading-snug text-ink">{t(settings.area, lang)}</span>
       </div>
     </div>
@@ -52,18 +52,18 @@ export function ReviewQuote({ review, lang, size = "md" }: { review: Review; lan
     .join("");
   if (size === "lg") {
     return (
-      <figure className="relative flex flex-col justify-between gap-10 overflow-hidden rounded-[var(--radius-card)] bg-paper p-7 sm:p-12" data-reveal>
+      <figure className="relative flex flex-col justify-between gap-10 overflow-hidden rounded-[var(--radius-card)] bg-mist p-7 shadow-[inset_0_0_0_1px_var(--color-mist-deep)] sm:p-12" data-reveal>
         <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
           <path d="M8 34c0-8 4-15 12-18l2 4c-4 2-6 5-6 8h6v10H8zm18 0c0-8 4-15 12-18l2 4c-4 2-6 5-6 8h6v10H26z" fill="var(--color-signal)" />
         </svg>
-        <blockquote className="text-[clamp(22px,2.6vw,36px)] font-[650] leading-[1.2] tracking-[-0.015em] [font-stretch:110%]">{t(review.body, lang)}</blockquote>
+        <blockquote className="text-[clamp(22px,2.6vw,36px)] font-medium leading-[1.25] tracking-[-0.015em]">{t(review.body, lang)}</blockquote>
         <figcaption className="flex items-center gap-4">
-          <span className="grid size-[52px] flex-none place-items-center rounded-full bg-ink font-bold text-white" aria-hidden="true">
+          <span className="grid size-[52px] flex-none place-items-center rounded-full bg-sky font-semibold text-blue" aria-hidden="true">
             {initials}
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="font-semibold">{review.author}</span>
-            {review.place && <span className="t-mono text-graphite">{review.place}</span>}
+            {review.place && <span className="text-[13px] text-graphite">{review.place}</span>}
           </span>
           <span className="ml-auto">
             <Stars n={review.rating} lang={lang} />
@@ -73,10 +73,10 @@ export function ReviewQuote({ review, lang, size = "md" }: { review: Review; lan
     );
   }
   return (
-    <figure className="flex flex-col gap-4 rounded-[var(--radius-tile)] border border-line p-6 sm:p-7" data-reveal>
+    <figure className="flex flex-col gap-4 rounded-[var(--radius-tile)] border border-line bg-white p-6 sm:p-7" data-reveal>
       <Stars n={review.rating} lang={lang} />
       <blockquote className="text-[17px] leading-relaxed">{t(review.body, lang)}</blockquote>
-      <figcaption className="t-mono text-graphite">
+      <figcaption className="text-[13px] text-graphite">
         {review.author}
         {review.place ? ` · ${review.place}` : ""}
       </figcaption>
