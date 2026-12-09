@@ -45,7 +45,6 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
   const own = products.filter((p) => p.service.slug === slug);
   const brands = [...new Map(own.flatMap((p) => p.brands).map((b) => [b.id, b])).values()] as Brand[];
   const serviceFaqs = faqs.filter((f) => f.service_slug === slug);
-  const tags = t<string[]>(service.tags, lang) ?? [];
   const quoteHref = `${href(lang, "/offerte")}?dienst=${slug}`;
 
   return (
@@ -57,7 +56,6 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
           { name: d.nav.services, path: "/aanbod" },
           { name: title, path: `/diensten/${slug}` },
         ]}
-        eyebrow={t(service.kicker, lang)}
         title={title}
         lead={t(service.summary, lang)}
         aside={
@@ -94,15 +92,6 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
                 <p className="text-[17px] leading-relaxed text-ink">{t(service.audience, lang)}</p>
               </div>
             )}
-            {tags.length > 0 && (
-              <ul className="flex flex-wrap gap-2 border-t border-line pt-5">
-                {tags.map((tag) => (
-                  <li key={tag} className="pill-chip bg-white">
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            )}
             {brands.length > 0 && (
               <div className="flex flex-col gap-4 border-t border-line pt-5">
                 <h2 className="text-[14px] font-semibold text-ink">{d.service.brands}</h2>
@@ -121,7 +110,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
 
       {/* How it works: single-line diagram */}
       {service.steps.length > 0 && (
-        <section className="section-y bg-paper" aria-labelledby="how-title">
+        <section className="band-sky section-y" aria-labelledby="how-title">
           <div className="wrap flex flex-col gap-12">
             <h2 id="how-title" className="t-h2" data-reveal>
               {d.service.how}

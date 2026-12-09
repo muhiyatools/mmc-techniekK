@@ -44,7 +44,7 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/[l
   };
 
   return (
-    <section className="pb-[var(--section)] pt-8 sm:pt-12" data-wizard>
+    <section className="page-hero pb-[var(--section)] pt-8 sm:pt-12" data-wizard>
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         <aside className="hidden flex-col gap-8 lg:flex" data-reveal>
           <Breadcrumbs
@@ -70,7 +70,7 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/[l
             ))}
           </ol>
         </aside>
-        <div className="relative rounded-[24px] border border-line bg-white p-5 sm:p-9 lg:shadow-[var(--shadow-form)]">
+        <div className="relative rounded-[24px] card-soft border p-5 sm:p-9 lg:shadow-[var(--shadow-form)]">
           <QuoteWizard lang={lang} nav={{ phone: nav.phone, phoneDisplay: nav.phoneDisplay, whatsapp: nav.whatsapp }} prefill={prefill} />
         </div>
       </div>

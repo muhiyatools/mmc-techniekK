@@ -50,7 +50,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
   return (
     <>
       {/* 1. HERO: text left, photo right */}
-      <section className="pb-12 pt-8 sm:pb-16 sm:pt-12">
+      <section className="page-hero pb-14 pt-8 sm:pb-20 sm:pt-12">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 xl:gap-24">
           <div className="flex flex-col gap-8 sm:gap-10">
             <Breadcrumbs
@@ -61,7 +61,6 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
               ]}
             />
             <div className="flex flex-col gap-6">
-              <p className="t-eyebrow fade-up">{b.heroLabel}</p>
               <h1 className="t-h1 fade-up">{page ? t(page.title, lang) : b.title}</h1>
               {intro && (
                 <p className="t-lead fade-up max-w-[560px] 3xl:max-w-[680px]" style={{ "--d": "120ms" } as React.CSSProperties}>
@@ -113,11 +112,11 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
                 </>
               );
               const cls =
-                "group flex h-full flex-col items-start gap-5 rounded-[var(--radius-tile)] border border-line bg-white p-6 transition-[border-color,transform,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] sm:flex-row sm:gap-7 sm:p-8";
+                "group flex h-full flex-col items-start gap-5 rounded-[var(--radius-tile)] card-soft border p-6 transition-[border-color,transform,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] sm:flex-row sm:gap-7 sm:p-8";
               return (
                 <li key={o.title} data-reveal style={{ "--i": i } as React.CSSProperties}>
                   {link ? (
-                    <Link href={link} className={`${cls} hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-float)]`}>
+                    <Link href={link} className={`${cls} hover:-translate-y-0.5 hover:border-signal-soft hover:shadow-[var(--shadow-card-hover)]`}>
                       {body}
                     </Link>
                   ) : (
@@ -141,7 +140,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
 
       {/* 3. CLIENTS */}
       {clients.length > 0 && (
-        <section className="section-y bg-paper" aria-label={b.clients}>
+        <section className="band-sky section-y" aria-label={b.clients}>
           <div className="wrap">
             <BrandGrid lang={lang} brands={clients} label={b.clients} />
           </div>
@@ -159,8 +158,8 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
           </div>
           <ul className="grid gap-4 md:grid-cols-3 md:gap-5">
             {certs.known.map((c, i) => (
-              <li key={c.name} className="flex flex-col gap-6 rounded-[var(--radius-tile)] border border-line p-6 sm:p-8" data-reveal style={{ "--i": i } as React.CSSProperties}>
-                <span className="grid h-24 place-items-center rounded-[var(--radius-sm)] bg-paper px-4">
+              <li key={c.name} className="flex flex-col gap-6 card-soft rounded-[var(--radius-tile)] border p-6 sm:p-8" data-reveal style={{ "--i": i } as React.CSSProperties}>
+                <span className="grid h-24 place-items-center rounded-[var(--radius-sm)] bg-[radial-gradient(circle_at_50%_40%,var(--color-white),var(--color-mist)_85%)] px-4">
                   <Image
                     src={c.logo}
                     alt=""
@@ -183,7 +182,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
               </li>
             ))}
             {certs.unknown.map((n) => (
-              <li key={n} className="flex flex-col gap-3 rounded-[var(--radius-tile)] border border-line p-6 sm:p-8" data-reveal>
+              <li key={n} className="flex flex-col gap-3 card-soft rounded-[var(--radius-tile)] border p-6 sm:p-8" data-reveal>
                 <h3 className="t-h3 text-[24px]">{n}</h3>
               </li>
             ))}
@@ -192,7 +191,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
       </section>
 
       {/* 5. HOW A BUSINESS JOB RUNS (dark, single-line diagram) */}
-      <section className="section-y bg-paper" aria-labelledby="biz-process-title">
+      <section className="band-sky section-y" aria-labelledby="biz-process-title">
         <div className="wrap flex flex-col gap-12 sm:gap-16">
           <h2 id="biz-process-title" className="t-h2 max-w-[820px]" data-reveal>
             {b.processTitle}

@@ -51,7 +51,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const clients = brands.filter((b) => b.kind === "client");
   const supplierWithProducts = new Set(products.flatMap((p) => p.brands.map((b) => b.slug)));
   const [line1, line2] = t(home.hero.title, lang).split("\n");
-  const years = settings.company.founded;
 
   return (
     <>
@@ -63,41 +62,35 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <i />
         </div>
         <div className="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 xl:gap-20">
-          <div className="flex flex-col gap-6 sm:gap-7">
-            <p className="t-eyebrow" data-reveal>
-              {d.home.eyebrow(settings.contact.city, settings.company.founded)}
-            </p>
+          <div className="flex flex-col gap-7 sm:gap-8">
             <h1 id="hero-title" className="t-display">
               <span className="mask-line" style={{ "--i": 0 } as React.CSSProperties}>
                 <span>{line1}</span>
               </span>
               {line2 && (
-                <span className="mask-line text-blue" style={{ "--i": 1 } as React.CSSProperties}>
-                  <span>{line2}</span>
+                <span className="mask-line" style={{ "--i": 1 } as React.CSSProperties}>
+                  <span className="text-gradient">{line2}</span>
                 </span>
               )}
             </h1>
             <p className="t-lead fade-up max-w-[540px] 3xl:max-w-[620px]" style={{ "--d": "220ms" } as React.CSSProperties}>
               {t(home.hero.lead, lang)}
             </p>
-            <div className="fade-up flex flex-col items-start gap-4" style={{ "--d": "300ms" } as React.CSSProperties}>
+            <div className="fade-up flex flex-wrap items-center gap-3" style={{ "--d": "300ms" } as React.CSSProperties}>
               <ButtonLink href={href(lang, "/offerte")}>{d.cta.quote}</ButtonLink>
-              <span className="text-sm text-graphite">
-                {d.prefer}{" "}
-                <a href={`tel:${nav.phone}`} className="link">
-                  {d.cta.callNumber(nav.phoneDisplay)}
-                </a>{" "}
-                {d.or}{" "}
-                <a href={whatsappHref(nav, nav.whatsappText)} target="_blank" rel="noopener noreferrer" className="link">
-                  WhatsApp
-                </a>
-              </span>
+              <a href={`tel:${nav.phone}`} className="contact-pill" aria-label={`${d.cta.call} ${nav.phoneDisplay}`}>
+                <span className="contact-pill-icon">
+                  <Icon name="phone" size={18} />
+                </span>
+                <span className="hidden pr-2.5 xs:inline">{nav.phoneDisplay}</span>
+              </a>
+              <a href={whatsappHref(nav, nav.whatsappText)} target="_blank" rel="noopener noreferrer" className="contact-pill" aria-label={d.cta.whatsappLong}>
+                <span className="contact-pill-icon contact-pill-wa">
+                  <Icon name="whatsapp" size={18} />
+                </span>
+                <span className="hidden pr-2.5 sm:inline">WhatsApp</span>
+              </a>
             </div>
-            <ul className="fade-up flex flex-wrap gap-2.5" style={{ "--d": "380ms" } as React.CSSProperties}>
-              <li className="pill-chip">{d.trust.since(years)}</li>
-              <li className="pill-chip">{d.trust.certified}</li>
-              <li className="pill-chip">{d.trust.own}</li>
-            </ul>
           </div>
 
           {heroPhoto && (
@@ -106,7 +99,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <Photo media={heroPhoto} lang={lang} priority sizes="(min-width: 1024px) 45vw, 100vw" quality={80} />
               </div>
               {heroReview && (
-                <figure className="mt-4 flex flex-col gap-2.5 rounded-[20px] border border-line bg-white p-5 shadow-[var(--shadow-float)] lg:absolute lg:-bottom-6 lg:-left-6 lg:mt-0 lg:w-[min(300px,70%)] xl:-left-10 xl:w-[320px]">
+                <figure className="mt-4 flex flex-col gap-2.5 rounded-[20px] card-soft border p-5 shadow-[var(--shadow-float)] lg:absolute lg:-bottom-6 lg:-left-6 lg:mt-0 lg:w-[min(300px,70%)] xl:-left-10 xl:w-[320px]">
                   <Stars n={heroReview.rating} lang={lang} />
                   <blockquote className="line-clamp-4 text-[15px] font-medium leading-[1.5]">“{t(heroReview.body, lang)}”</blockquote>
                   <figcaption className="text-[13px] text-graphite">
@@ -212,10 +205,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* REVIEWS */}
       {otherReviews.length > 0 && (
-        <section className="section-y" aria-labelledby="reviews-title">
-          <div className="wrap flex flex-col gap-10 sm:gap-12">
+        <section className="band-ocean section-y" aria-labelledby="reviews-title">
+          <div className="aurora aurora-ocean" aria-hidden="true">
+            <i />
+            <i />
+          </div>
+          <div className="wrap relative flex flex-col gap-10 sm:gap-12">
             <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
-              <h2 id="reviews-title" className="t-h2">
+              <h2 id="reviews-title" className="t-h2 text-white">
                 {d.home.reviewsTitle}
               </h2>
               {settings.social.google_reviews_url && (
@@ -238,7 +235,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       )}
 
       {/* QUOTE */}
-      <section id="offerte" className="pb-[var(--section)]" aria-labelledby="quote-title">
+      <section id="offerte" className="section-y" aria-labelledby="quote-title">
         <div className="wrap">
           <div className="panel-mist relative isolate grid gap-10 overflow-hidden rounded-[24px] px-5 py-8 sm:rounded-[var(--radius-panel)] sm:p-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)] xl:gap-14 xl:p-[64px] 3xl:grid-cols-[minmax(0,1fr)_minmax(0,640px)]">
             <div className="aurora" aria-hidden="true">
@@ -327,7 +324,7 @@ function AudienceCard({
 }) {
   const dark = tone === "dark";
   return (
-    <article className={`group flex flex-col overflow-hidden rounded-[22px] sm:rounded-[var(--radius-card)] ${dark ? "bg-mist" : "border border-line bg-white"}`} data-reveal>
+    <article className={`group flex flex-col overflow-hidden rounded-[22px] sm:rounded-[var(--radius-card)] ${dark ? "bg-[linear-gradient(180deg,var(--color-mist),var(--color-paper))] shadow-[inset_0_0_0_1px_var(--color-mist-deep)]" : "border border-mist-deep bg-white shadow-[0_24px_48px_-38px_rgb(30_82_122/0.5)]"}`} data-reveal>
       {image && (
         <div className="tile relative h-[220px] sm:h-[clamp(260px,20vw,400px)]">
           <Photo media={image} lang={lang} sizes="(min-width: 768px) 50vw, 100vw" />

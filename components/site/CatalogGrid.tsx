@@ -20,13 +20,13 @@ export type CatalogItem = {
   priceTo: number | null;
   card: ReactNode;
 };
-export type BrandOption = { id: string; label: string; logo: string | null; w: number; h: number };
+export type BrandOption = { id: string; label: string; logo: string | null; colour: string | null; w: number; h: number };
 export type PriceBounds = { min: number; max: number; step: number };
 
 type Sort = "" | "prijs-op" | "prijs-af" | "naam";
 const SORTS: Sort[] = ["", "prijs-op", "prijs-af", "naam"];
 
-type Filters = { categorie: string; merk: string[]; min: number | null; max: number | null; onRequest: boolean; sort: Sort };
+type Filters = { q: string; categorie: string; merk: string[]; min: number | null; max: number | null; onRequest: boolean; sort: Sort };
 
 const num = (v: string | null) => {
   if (v === null || v === "") return null;
@@ -40,6 +40,7 @@ function read(params: URLSearchParams): Filters {
   const max = num(params.get("max"));
   const ranged = min !== null || max !== null;
   return {
+    q: (params.get("q") ?? "").trim(),
     categorie: params.get("categorie") ?? "",
     merk: (params.get("merk") ?? "").split(",").filter(Boolean),
     min,
@@ -50,7 +51,10 @@ function read(params: URLSearchParams): Filters {
   };
 }
 
-/** Catalog with filters in the URL: ?categorie=…&merk=a,b&min=…&max=…&opaanvraag=1&sort=… */
+/** Lowercase, accents stripped: "Mitsubishi Électric" matches "mitsubishi electric". */
+const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Catalog with filters in the URL: ?q=…&categorie=…&merk=a,b&min=…&max=…&opaanvraag=1&sort=… */
 export function CatalogGrid({
   lang,
   items,
@@ -97,9 +101,16 @@ export function CatalogGrid({
     const lo = f.min ?? priceBounds?.min ?? 0;
     const hi = f.max ?? priceBounds?.max ?? Infinity;
     const ranged = f.min !== null || f.max !== null;
+    const words = norm(f.q).split(/\s+/).filter(Boolean);
+    const haystack = (item: CatalogItem) =>
+      norm([item.name, categories.find((x) => x.slug === item.service)?.label ?? "", ...item.brands.map((id) => brands.find((b) => b.id === id)?.label ?? id)].join(" "));
     const list = items
       .map((item, index) => ({ item, index }))
       .filter(({ item }) => {
+        if (words.length) {
+          const text = haystack(item);
+          if (!words.every((w) => text.includes(w))) return false;
+        }
         if (f.categorie && item.service !== f.categorie) return false;
         if (f.merk.length && !item.brands.some((b) => f.merk.includes(b))) return false;
         if (ranged) {
@@ -114,13 +125,14 @@ export function CatalogGrid({
     else if (f.sort === "prijs-af") list.sort((a, b) => (a.item.priceFrom === null ? 1 : b.item.priceFrom === null ? -1 : b.item.priceFrom - a.item.priceFrom) || a.index - b.index);
     else if (f.sort === "naam") list.sort((a, b) => a.item.name.localeCompare(b.item.name, lang));
     return list.map((x) => x.item);
-  }, [items, f, priceBounds, lang]);
+  }, [items, f, priceBounds, lang, categories, brands]);
 
   const ranged = f.min !== null || f.max !== null;
   const fmt = useMemo(() => new Intl.NumberFormat(lang === "nl" ? "nl-NL" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }), [lang]);
 
   // Active filters, as removable chips.
   const chips: { key: string; label: string; remove: () => void }[] = [];
+  if (f.q) chips.push({ key: "q", label: c.searchChip(f.q), remove: () => update({ q: null }) });
   if (category) chips.push({ key: "c", label: category.label, remove: () => update({ categorie: null }) });
   for (const id of f.merk) {
     const b = brands.find((x) => x.id === id);
@@ -132,6 +144,8 @@ export function CatalogGrid({
     chips.push({ key: "p", label: c.priceRange(a, z), remove: () => update({ min: null, max: null, opaanvraag: null }) });
   }
   const clearAll = () => router.replace(f.sort ? `${pathname}?sort=${f.sort}` : pathname, { scroll: false });
+  // The sheet's badge counts what lives inside the sheet; the search box is outside it on small screens.
+  const sheetCount = chips.filter((x) => x.key !== "q").length;
 
   const panel = (idPrefix: string) => (
     <FilterPanel
@@ -149,12 +163,19 @@ export function CatalogGrid({
 
   return (
     <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 3xl:grid-cols-[320px_minmax(0,1fr)] 3xl:gap-14">
-      {/* Sidebar (desktop) */}
+      {/* Sidebar (desktop): search first, then the filters. */}
       <aside aria-label={c.filtersTitle} className="hidden lg:block">
-        <div className="sticky top-[calc(var(--header-h)+24px)] max-h-[calc(100dvh-var(--header-h)-48px)] overflow-y-auto pr-1 [scrollbar-width:thin]">{panel("side")}</div>
+        <div className="filter-card sticky top-[calc(var(--header-h)+24px)] flex max-h-[calc(100dvh-var(--header-h)-48px)] flex-col gap-7 overflow-y-auto [scrollbar-width:thin]">
+          <SearchBox lang={lang} value={f.q} onSearch={(q) => update({ q: q || null })} />
+          {panel("side")}
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
+        {/* Phones and tablets: search stays on the page, the rest of the filters go in the sheet. */}
+        <div className="lg:hidden">
+          <SearchBox lang={lang} value={f.q} onSearch={(q) => update({ q: q || null })} />
+        </div>
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-4">
           <p className="text-[14px] font-medium text-slate" aria-live="polite">
@@ -163,7 +184,7 @@ export function CatalogGrid({
           <div className="flex items-center gap-3">
             <button ref={sheetButton} type="button" className="chip lg:hidden" onClick={() => setSheet(true)} aria-haspopup="dialog">
               <Icon name="settings" size={16} />
-              {c.filtersOpen(chips.length)}
+              {c.filtersOpen(sheetCount)}
             </button>
             <label className="flex items-center gap-2">
               <span className="hidden text-[14px] text-graphite sm:inline">{c.sort}</span>
@@ -214,14 +235,14 @@ export function CatalogGrid({
             </div>
           </div>
         ) : shown.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 rounded-[var(--radius-tile)] bg-paper p-8">
+          <div className="panel-mist flex flex-col items-start gap-4 rounded-[var(--radius-tile)] p-8">
             <p className="text-slate">{c.empty}</p>
             <button type="button" className="chip" onClick={clearAll}>
               {c.reset}
             </button>
           </div>
         ) : (
-          <ul key={`${f.categorie}|${f.merk.join()}|${f.min}|${f.max}|${f.onRequest}|${f.sort}`} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
+          <ul key={`${f.q}|${f.categorie}|${f.merk.join()}|${f.min}|${f.max}|${f.onRequest}|${f.sort}`} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
             {shown.map((i, n) => (
               <li key={i.slug} className="fade-up" style={{ "--d": `${Math.min(n, 8) * 50}ms` } as React.CSSProperties}>
                 {i.card}
@@ -256,6 +277,77 @@ export function CatalogGrid({
         </Sheet>
       )}
     </div>
+  );
+}
+
+/** Search field; the URL updates once typing pauses, so every keystroke is not a navigation. */
+function SearchBox({ lang, value, onSearch }: { lang: Locale; value: string; onSearch: (q: string) => void }) {
+  const c = getDict(lang).catalog;
+  const [q, setQ] = useState(value);
+  // Follow the URL when the search changes elsewhere (chip removed, "clear all"), without remounting
+  // the field, so typing never loses focus. The last value we pushed is not an outside change.
+  const [seen, setSeen] = useState(value);
+  const [pushed, setPushed] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (value !== pushed) {
+      setQ(value);
+      setPushed(value);
+    }
+  }
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const id = useId();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const push = (v: string, now = false) => {
+    clearTimeout(timer.current);
+    const send = () => {
+      setPushed(v.trim());
+      onSearch(v.trim());
+    };
+    if (now) send();
+    else timer.current = setTimeout(send, 300);
+  };
+  return (
+    <form
+      role="search"
+      className="search-box"
+      onSubmit={(e) => {
+        e.preventDefault();
+        push(q, true);
+      }}
+    >
+      <label htmlFor={id} className="sr-only">
+        {c.searchLabel}
+      </label>
+      <Icon name="search" size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-blue" />
+      <input
+        id={id}
+        type="search"
+        inputMode="search"
+        autoComplete="off"
+        enterKeyHint="search"
+        placeholder={c.search}
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          push(e.target.value);
+        }}
+        className="input !h-[52px] !rounded-full !pl-12 !pr-12"
+      />
+      {q && (
+        <button
+          type="button"
+          aria-label={c.clearSearch}
+          onClick={() => {
+            setQ("");
+            push("", true);
+          }}
+          className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-mist text-blue-deep transition-colors hover:bg-signal hover:text-ink"
+        >
+          <Icon name="close" size={15} />
+        </button>
+      )}
+    </form>
   );
 }
 
@@ -364,19 +456,30 @@ function FilterPanel({
                   aria-label={b.label}
                   title={b.label}
                   onClick={() => toggleBrand(b.id)}
-                  className={`group grid h-16 place-items-center rounded-[var(--radius-sm)] px-2 shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] transition-[background-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)] ${
-                    on ? "!bg-mist !shadow-[inset_0_0_0_1.5px_var(--color-blue)]" : "bg-white"
+                  className={`group grid h-16 place-items-center rounded-[var(--radius-sm)] px-2 shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] transition-[background-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:shadow-[inset_0_0_0_1.5px_var(--color-signal)] ${
+                    on ? "!bg-mist !shadow-[inset_0_0_0_2px_var(--color-signal)]" : "bg-white"
                   }`}
                 >
                   {b.logo ? (
-                    <Image
-                      src={b.logo}
-                      alt=""
-                      width={b.w * 2}
-                      height={b.h * 2}
-                      className={`transition-opacity duration-[var(--dur-fast)] ${on ? "opacity-100" : "opacity-60 group-hover:opacity-100"}`}
-                      style={{ width: b.w, height: "auto", maxWidth: "100%" }}
-                    />
+                    <span className="relative inline-flex max-w-full">
+                      <Image
+                        src={b.logo}
+                        alt=""
+                        width={b.w * 2}
+                        height={b.h * 2}
+                        className={`transition-opacity duration-[var(--dur)] ${b.colour ? (on ? "opacity-0" : "opacity-60 group-hover:opacity-0") : on ? "opacity-100" : "opacity-60 group-hover:opacity-100"}`}
+                        style={{ width: b.w, height: "auto", maxWidth: "100%" }}
+                      />
+                      {b.colour && (
+                        <Image
+                          src={b.colour}
+                          alt=""
+                          width={b.w * 2}
+                          height={b.h * 2}
+                          className={`absolute inset-0 size-full object-contain transition-opacity duration-[var(--dur)] ${on ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
+                        />
+                      )}
+                    </span>
                   ) : (
                     <span className="text-center text-[11px] font-medium leading-tight text-slate">{b.label}</span>
                   )}
@@ -387,7 +490,7 @@ function FilterPanel({
         </fieldset>
       )}
 
-      {/* Price */}
+      {/* Price: always below the brands. */}
       {priceBounds && (
         <PriceSlider
           key={`${priceBounds.min}-${priceBounds.max}-${f.min}-${f.max}-${f.onRequest}`}

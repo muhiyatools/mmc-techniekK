@@ -59,7 +59,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               {rows.map((r) => {
                 const inner = (
                   <>
-                    <span className="grid size-11 flex-none place-items-center rounded-full bg-paper text-blue transition-colors group-hover:bg-mist">
+                    <span className="grid size-11 flex-none place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-signal group-hover:text-ink">
                       <Icon name={r.icon} />
                     </span>
                     <span className="flex flex-col">
@@ -96,7 +96,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               </div>
             </dl>
           </div>
-          <div className="flex flex-col gap-6 rounded-[24px] border border-line bg-white p-6 sm:p-9" data-reveal>
+          <div className="flex flex-col gap-6 rounded-[24px] card-soft border p-6 sm:p-9" data-reveal>
             <div className="flex flex-col gap-2">
               <h2 className="t-h3 text-[26px] font-semibold">{d.contact.formTitle}</h2>
               <p className="text-[15px] text-slate">

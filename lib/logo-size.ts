@@ -36,3 +36,22 @@ export function opticalSize(size: { w: number; h: number } | null, area = 5400, 
   }
   return { w: Math.round(w), h: Math.round(h) };
 }
+
+const colourCache = new Map<string, string | null>();
+
+/** The full-colour twin of a monochrome logo (/brand/logos-colour/), if one exists. Same canvas, so it can crossfade in place. */
+export function colourLogo(publicPath: string): string | null {
+  if (colourCache.has(publicPath)) return colourCache.get(publicPath)!;
+  const candidate = publicPath.replace("/brand/logos/", "/brand/logos-colour/");
+  let found: string | null = null;
+  if (candidate !== publicPath) {
+    try {
+      readFileSync(path.join(process.cwd(), "public", candidate), { flag: "r" });
+      found = candidate;
+    } catch {
+      found = null;
+    }
+  }
+  colourCache.set(publicPath, found);
+  return found;
+}

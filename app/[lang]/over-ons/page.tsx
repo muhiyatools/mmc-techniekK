@@ -49,7 +49,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/over-ons"
       </section>
 
       {team.length > 0 && (
-        <section className="section-y bg-paper" aria-labelledby="team-title">
+        <section className="band-sky section-y" aria-labelledby="team-title">
           <div className="wrap flex flex-col gap-10">
             <h2 id="team-title" className="t-h2" data-reveal>
               {d.about.team}
@@ -79,7 +79,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/over-ons"
           <ul className="border-b border-line" data-reveal>
             {certs.known.map((c) => (
               <li key={c.name} className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-6 border-t border-line py-6">
-                <span className="grid h-16 place-items-center rounded-xl border border-line bg-white px-2">
+                <span className="grid h-16 place-items-center rounded-xl card-soft border px-2">
                   <Image src={c.logo} alt="" width={c.width} height={c.height} style={{ width: "auto", height: c.width / c.height > 2 ? 24 : 48 }} />
                 </span>
                 <span className="flex flex-col gap-1">

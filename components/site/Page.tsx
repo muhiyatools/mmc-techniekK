@@ -50,7 +50,6 @@ export function PageIntro({
   lead,
   aside,
   children,
-  eyebrow,
   media,
   compactMeta,
   compact,
@@ -61,7 +60,6 @@ export function PageIntro({
   lead?: ReactNode;
   aside?: ReactNode;
   children?: ReactNode;
-  eyebrow?: ReactNode;
   /** Image or diagram shown beside the text on lg+, below it on small screens. */
   media?: ReactNode;
   /** Small text on the right of the heading row (e.g. a result count); only without `media`. */
@@ -74,12 +72,11 @@ export function PageIntro({
 
   if (media) {
     return (
-      <section className="pb-12 pt-6 sm:pb-16 sm:pt-10 lg:pb-20">
+      <section className="page-hero pb-14 pt-6 sm:pb-20 sm:pt-10 lg:pb-24">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 xl:gap-24">
           <div className="flex flex-col gap-6 sm:gap-7">
             <Breadcrumbs lang={lang} items={crumbs} />
             <div className="fade-up flex flex-col gap-5">
-              {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
               {h1}
               {leadEl}
             </div>
@@ -97,12 +94,11 @@ export function PageIntro({
   }
 
   return (
-    <section className={compact ? "pb-6 pt-5 sm:pb-8 sm:pt-6" : "pb-10 pt-6 sm:pb-14 sm:pt-10"}>
+    <section className={`page-hero ${compact ? "pb-8 pt-5 sm:pb-12 sm:pt-6" : "pb-12 pt-6 sm:pb-16 sm:pt-10"}`}>
       <div className={`wrap flex flex-col ${compact ? "gap-4" : "gap-6"}`}>
         <Breadcrumbs lang={lang} items={crumbs} />
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div className={`fade-up flex max-w-[820px] flex-col ${compact ? "gap-2" : "gap-4"} 3xl:max-w-[1000px]`}>
-            {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
             {h1}
             {leadEl}
           </div>
@@ -119,23 +115,29 @@ export function PageIntro({
   );
 }
 
-/** Closing call to action on inner pages (soft mist panel). */
+/** Closing call to action on inner pages: deep-blue panel with soft light. */
 export function CtaPanel({ lang, title, text, quoteHref, phone, phoneDisplay }: { lang: Locale; title: string; text: string; quoteHref?: string; phone: string; phoneDisplay: string }) {
   const d = getDict(lang);
   return (
     <section className="pb-[var(--section)]">
       <div className="wrap">
-        <div className="panel-mist relative overflow-hidden rounded-[24px] px-6 py-10 sm:rounded-[var(--radius-panel)] sm:px-14 sm:py-14" data-reveal>
+        <div className="band-ocean rounded-[24px] px-6 py-10 sm:rounded-[var(--radius-panel)] sm:px-14 sm:py-16" data-reveal>
+          <div className="aurora aurora-ocean" aria-hidden="true">
+            <i />
+            <i />
+          </div>
           <div className="relative flex flex-wrap items-end justify-between gap-8">
             <div className="flex max-w-[620px] flex-col gap-4">
-              <h2 className="t-h2">{title}</h2>
-              <p className="text-[17px] leading-relaxed text-slate">{text}</p>
+              <h2 className="t-h2 text-white">{title}</h2>
+              <p className="text-[17px] leading-relaxed">{text}</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <ButtonLink href={quoteHref ?? href(lang, "/offerte")}>{d.cta.quote}</ButtonLink>
-              <a href={`tel:${phone}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-                <Icon name="phone" />
-                {phoneDisplay}
+              <a href={`tel:${phone}`} className="group inline-flex min-h-11 items-center gap-2.5 font-semibold text-white">
+                <span className="grid size-10 place-items-center rounded-full bg-white/12 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)] transition-colors group-hover:bg-signal group-hover:text-ink">
+                  <Icon name="phone" size={17} />
+                </span>
+                <span className="underline decoration-white/30 underline-offset-4 group-hover:decoration-white">{phoneDisplay}</span>
               </a>
             </div>
           </div>
@@ -160,9 +162,9 @@ export function ProductCard({ lang, product, priority, image = product.media }: 
   return (
     <Link
       href={href(lang, `/aanbod/${product.slug}`)}
-      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-tile)] border border-line bg-white transition-[border-color,transform,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-float)]"
+      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-tile)] border border-mist-deep bg-white shadow-[0_18px_40px_-34px_rgb(30_82_122/0.5)] transition-[border-color,transform,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-1 hover:border-signal-soft hover:shadow-[var(--shadow-card-hover)]"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-paper">
+      <div className="relative aspect-[4/3] overflow-hidden bg-[radial-gradient(circle_at_50%_35%,var(--color-white),var(--color-mist)_80%)]">
         {image ? (
           <div className="absolute inset-6 transition-transform duration-[800ms] ease-[var(--ease-out)] group-hover:scale-[1.03]">
             <Photo media={image} lang={lang} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" priority={priority} decorative fit="contain" />
@@ -200,7 +202,7 @@ export function ProductCard({ lang, product, priority, image = product.media }: 
               </span>
             )}
           </span>
-          <span className="go shadow-[inset_0_0_0_1.5px_var(--color-line-strong)]">
+          <span className="go bg-mist text-blue-deep group-hover:-rotate-45">
             <Icon name="arrow" />
           </span>
         </div>

@@ -64,7 +64,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
         <div className="header-accent" aria-hidden="true" />
         <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href={href(lang, "/")} className="flex items-center rounded-md" aria-label="MMC Techniek, home">
-            <Image src="/brand/logo.svg" alt="MMC Techniek B.V." width={100} height={46} priority className="h-[38px] w-auto sm:h-[46px]" />
+            <Image src="/brand/logo.svg" alt="MMC Techniek B.V." width={100} height={46} priority className="h-[38px] w-auto sm:h-[46px] min-[1920px]:h-[54px]" />
           </Link>
 
           <nav aria-label={d.nav.main} className="hidden items-center gap-0.5 lg:flex">
@@ -89,7 +89,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
               </span>
               {nav.phoneDisplay}
             </a>
-            <Link href={href(lang, "/offerte")} className="btn btn-primary btn-sm hidden sm:inline-flex">
+            <Link href={href(lang, "/offerte")} className="btn btn-primary btn-sm hidden sm:inline-flex min-[1920px]:h-[50px] min-[1920px]:text-[16px]">
               <span>{d.cta.quote}</span>
               <span className="knob">
                 <Icon name="arrow" size={16} />

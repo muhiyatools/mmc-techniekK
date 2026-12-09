@@ -33,7 +33,6 @@ export function InstagramProfile({
     <section id={id} className={`section-y ${tone === "paper" ? "bg-paper" : ""}`} aria-labelledby={`${id}-title`}>
       <div className="wrap grid items-start gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         <div className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-h)+40px)]" data-reveal>
-          <span className="t-eyebrow">{d.instagram.label}</span>
           <h2 id={`${id}-title`} className="t-h2">
             {title ?? d.instagram.title}
           </h2>
@@ -45,7 +44,7 @@ export function InstagramProfile({
         </div>
 
         <figure className="flex flex-col gap-3" data-reveal>
-          <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
+          <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-mist-deep bg-[radial-gradient(circle_at_50%_40%,var(--color-white),var(--color-mist)_85%)]">
             {/* Placeholder under the embed: visible while Instagram loads or if it never does. */}
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-graphite">
               <Icon name="image" size={26} className="opacity-40" />

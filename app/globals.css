@@ -73,14 +73,15 @@
   --dur-slow: 400ms;
   --dur-draw: 900ms;
 
-  /* Fluid container: 1360px on laptops, growing with the screen up to 1920px. */
-  --container-site: clamp(1360px, 88vw, 1920px);
+  /* Fluid container: fills the screen minus the gutters, capped at 2400px on very wide monitors. */
+  --container-site: 2400px;
   --breakpoint-xs: 400px;
   --breakpoint-3xl: 1600px;
 }
 
 :root {
-  --gutter: 40px;
+  /* Side margin grows with the screen: ~46px at 1440, ~61px at 1920, ~82px at 2560. */
+  --gutter: clamp(40px, 3.2vw, 88px);
   --section: 120px;
   --header-h: 80px;
   --bar-h: 76px; /* mobile action bar, without safe area */
@@ -93,7 +94,13 @@
   --grad-scrim: linear-gradient(180deg, rgb(12 37 58 / 0) 30%, rgb(12 37 58 / 0.55) 62%, rgb(12 37 58 / 0.94) 100%);
 }
 @media (min-width: 1600px) {
-  :root { --gutter: 56px; --section: 144px; }
+  :root { --section: 144px; }
+}
+@media (min-width: 1920px) {
+  :root { --header-h: 92px; }
+}
+@media (min-width: 2200px) {
+  :root { --section: 168px; }
 }
 @media (max-width: 1023px) {
   :root { --gutter: 24px; --section: 88px; --header-h: 72px; }
@@ -137,24 +144,29 @@
 
 /* ─────────────────────────────────────────────────────── typography ── */
 
+/* Headings keep growing gently on very wide monitors so the page never looks sparse. */
 @utility t-display {
   font-size: clamp(40px, 5.2vw, 84px);
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.02;
+  @media (min-width: 1920px) { font-size: clamp(84px, 4.2vw, 108px); }
 }
 @utility t-h1 {
   font-size: clamp(36px, 4.2vw, 68px);
   font-weight: 600;
   letter-spacing: -0.028em;
   line-height: 1.05;
+  @media (min-width: 1920px) { font-size: clamp(68px, 3.4vw, 88px); }
 }
 @utility t-h2 {
   font-size: clamp(28px, 3vw, 48px);
   font-weight: 600;
   letter-spacing: -0.022em;
   line-height: 1.1;
+  @media (min-width: 1920px) { font-size: clamp(48px, 2.4vw, 62px); }
 }
+
 @utility t-h3 {
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -164,19 +176,15 @@
   font-size: clamp(17px, 1.2vw, 20px);
   line-height: 1.65;
   color: var(--color-slate);
+  @media (min-width: 1920px) { font-size: clamp(20px, 1vw, 24px); }
 }
 /* Small section overline: sans, uppercase, blue dot in front. */
-@utility t-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  line-height: 16px;
+/* Field label: names a value (trust facts, filter groups). Calm sentence case, no decoration. */
+@utility t-label {
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-blue);
-  &::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-signal); box-shadow: 0 0 0 4px var(--color-mist); flex: none; }
+  color: var(--color-blue-deep);
 }
 /* Admin only: IDs and technical values. */
 @utility t-mono {
@@ -454,6 +462,17 @@
   .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur) var(--ease-out); }
   .acc-panel > div { overflow: hidden; }
   [data-open="true"] > .acc-panel { grid-template-rows: 1fr; }
+  .acc-item {
+    border-radius: 20px; background: rgb(255 255 255 / 0.8);
+    box-shadow: inset 0 0 0 1px var(--color-mist-deep);
+    transition: background-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+  }
+  .acc-item:hover { box-shadow: inset 0 0 0 1px var(--color-signal-soft); }
+  .acc-item[data-open="true"] {
+    background: linear-gradient(180deg, var(--color-white) 0%, var(--color-paper) 100%);
+    box-shadow: inset 0 0 0 1.5px var(--color-signal-soft), 0 24px 48px -36px rgb(30 82 122 / 0.5);
+  }
+  .acc-item button:focus-visible { outline-offset: -2px; border-radius: 20px; }
   .pm {
     width: 36px;
     height: 36px;
@@ -472,6 +491,95 @@
   .hairline-grid > * + * { border-left: 1px solid var(--color-line); }
 
   /* ── Colour surfaces ─────────────────────────────────────────────── */
+  /* Inner-page intro: full-bleed sky band with soft light, fading into the page. */
+  .page-hero { position: relative; isolation: isolate; }
+  .page-hero::before {
+    content: ""; position: absolute; inset: calc(var(--header-h) * -1 - 3px) 0 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 80% at 88% 0%, rgb(65 167 242 / 0.30), transparent 70%),
+      radial-gradient(ellipse 50% 70% at 0% 100%, rgb(141 202 247 / 0.30), transparent 70%),
+      linear-gradient(180deg, #d3ebfd 0%, #e6f3fe 55%, var(--color-base) 100%);
+  }
+  .page-hero::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(rgb(65 167 242 / 0.22) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 45% 90% at 92% 20%, #000, transparent 75%);
+  }
+
+  /* Deep-blue band for one highlight per page: calm navy-to-logo-blue, white text. */
+  .band-ocean {
+    position: relative; isolation: isolate; overflow: hidden; color: var(--color-white);
+    background:
+      radial-gradient(ellipse 55% 70% at 100% 0%, rgb(65 167 242 / 0.55), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 0% 100%, rgb(141 202 247 / 0.25), transparent 70%),
+      linear-gradient(135deg, #0c2a44 0%, #164468 50%, #22618f 100%);
+  }
+  .band-ocean::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(rgb(255 255 255 / 0.10) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(160deg, #000 0%, transparent 55%);
+  }
+  .band-ocean .t-lead, .band-ocean p { color: var(--color-on-blue); }
+  .band-ocean :focus-visible { outline-color: var(--color-white); }
+  .band-ocean .link-arrow { color: var(--color-signal-soft); }
+  .band-ocean .link-arrow:hover { color: var(--color-white); }
+  .band-ocean .btn-primary .knob { background: var(--color-white); }
+  .aurora-ocean i { opacity: 0.55; }
+  .aurora-ocean i:nth-child(1) { background: radial-gradient(circle, rgb(65 167 242 / 0.6), transparent 65%); }
+  .aurora-ocean i:nth-child(2) { background: radial-gradient(circle, rgb(141 202 247 / 0.35), transparent 65%); }
+  .band-ocean .icon-btn { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.3); color: var(--color-white); }
+
+  /* Headline accent: logo blue deepening into navy. Solid colour fallback first. */
+  .text-gradient {
+    color: var(--color-blue);
+    background: linear-gradient(100deg, var(--color-blue-deep) 0%, var(--color-blue) 40%, var(--color-signal) 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    padding-right: 0.04em;
+  }
+
+  /* Contact pills next to the main button: glass on the sky wash. */
+  .contact-pill {
+    display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 7px;
+    border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--color-ink);
+    background: rgb(255 255 255 / 0.75); box-shadow: inset 0 0 0 1px var(--color-mist-deep), 0 10px 24px -18px rgb(30 82 122 / 0.5);
+    backdrop-filter: blur(10px);
+    transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .contact-pill:hover { background: var(--color-white); box-shadow: inset 0 0 0 1.5px var(--color-signal), var(--shadow-glow); transform: translateY(-1px); }
+  .contact-pill-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--color-mist); color: var(--color-blue); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+  .contact-pill:hover .contact-pill-icon { background: var(--color-signal); color: var(--color-ink); }
+
+  /* Footer: deep navy with logo-blue light, links slide on hover. */
+  .site-footer {
+    position: relative; isolation: isolate; overflow: hidden;
+    background:
+      radial-gradient(ellipse 50% 60% at 100% 0%, rgb(65 167 242 / 0.28), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 0% 100%, rgb(65 167 242 / 0.14), transparent 70%),
+      linear-gradient(180deg, #0c253a 0%, #0f304c 100%);
+  }
+  .site-footer::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 50% 70% at 100% 0%, #000, transparent 75%);
+  }
+  .footer-link { display: inline-block; width: fit-content; transition: color var(--dur-fast) var(--ease-out), transform var(--dur) var(--ease-out); }
+  .footer-link:hover { color: var(--color-signal-soft); transform: translateX(3px); }
+
+  /* Brand grid: inner hairlines only (the rounded container draws the outer edge). */
+  .brand-cell { box-shadow: 1px 0 0 var(--color-mist-deep), 0 1px 0 var(--color-mist-deep); }
+
+  /* Standard content card: white, light-blue edge, soft blue shadow. */
+  .card-soft { background-color: var(--color-white); border-color: var(--color-mist-deep); box-shadow: 0 24px 48px -40px rgb(30 82 122 / 0.55); }
+
+  /* Catalog sidebar card and search field. */
+  .filter-card { padding: 22px; border-radius: var(--radius-card); background: rgb(255 255 255 / 0.85); box-shadow: inset 0 0 0 1px var(--color-mist-deep), 0 24px 48px -36px rgb(30 82 122 / 0.45); backdrop-filter: blur(10px); }
+  .search-box { position: relative; }
+  .search-box .input { background: var(--color-white); box-shadow: 0 10px 24px -20px rgb(30 82 122 / 0.6); border-color: var(--color-mist-deep); }
+  .search-box .input::-webkit-search-cancel-button { display: none; }
+
   /* Site body: a sky wash at the top of every page, fading into base. */
   .site-wash { background: var(--grad-wash) top / 100% 900px no-repeat, var(--color-base); }
   /* Full-bleed light-blue band for feature sections. */
@@ -497,6 +605,7 @@
   /* Header: thin animated logo-blue line on top, pill nav links. */
   .header-accent { height: 3px; background: var(--grad-signal); background-size: 200% 100%; animation: shimmer 6s linear infinite; }
   .nav-pill { position: relative; border-radius: 999px; padding: 10px 14px; font-size: 15px; font-weight: 500; color: var(--color-ink); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+  @media (min-width: 1920px) { .nav-pill { font-size: 16.5px; padding: 11px 17px; } }
   .nav-pill:hover { background: var(--color-mist); color: var(--color-blue-deep); }
   .nav-pill[aria-current="page"], .nav-pill[data-active="true"] { background: var(--color-mist); color: var(--color-blue-deep); box-shadow: inset 0 0 0 1px var(--color-tide); }
   .menu-pop { animation: menu-pop 220ms var(--ease-out) both; transform-origin: top left; }
@@ -532,6 +641,7 @@
   }
   @media (min-width: 640px) { .svc-card { padding: 26px; } }
   @media (min-width: 640px) and (max-width: 1023px) { .svc-card { aspect-ratio: 6 / 5; } }
+  @media (min-width: 1800px) { .svc-card { aspect-ratio: 1 / 1; padding: 32px; } }
   .svc-card .svc-img { position: absolute; inset: 0; z-index: -2; }
   .svc-card .svc-img img { transition: transform 900ms var(--ease-out), filter 600ms var(--ease-out); filter: saturate(0.85); }
   .svc-card::before {
@@ -795,3 +905,23 @@ body:has([data-wizard]) footer { padding-bottom: calc(32px + var(--safe-bottom))
 .leaflet-popup-tip { box-shadow: none; border: 1px solid var(--color-line); }
 
 
+
+/* ------------------------------------------------------ product gallery -- */
+.gallery-arrow {
+  position: absolute; top: 50%; z-index: 2;
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  margin-top: -23px;
+  background: rgb(255 255 255 / 0.92); color: var(--color-ink);
+  box-shadow: 0 10px 24px -14px rgb(30 82 122 / 0.6), inset 0 0 0 1px var(--color-mist-deep);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+}
+.gallery-arrow:hover { background: var(--color-signal); color: var(--color-ink); transform: scale(1.06); }
+.gallery-arrow:active { transform: scale(0.96); }
+@media (hover: hover) and (min-width: 1024px) {
+  .gallery-arrow { opacity: 0; }
+  .gallery:hover .gallery-arrow, .gallery:focus-within .gallery-arrow { opacity: 1; }
+}
+.slide-in-next { animation: slide-in-next 420ms var(--ease-out) both; }
+.slide-in-prev { animation: slide-in-prev 420ms var(--ease-out) both; }
+@keyframes slide-in-next { from { opacity: 0; transform: translateX(36px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-prev { from { opacity: 0; transform: translateX(-36px) scale(0.98); } to { opacity: 1; transform: none; } }

@@ -19,7 +19,7 @@ export default function NotFound() {
   return (
     <section className="section-y">
       <div className="wrap flex max-w-[760px] flex-col items-start gap-6">
-        <span className="t-eyebrow">404</span>
+        <span aria-hidden="true" className="bg-[linear-gradient(120deg,var(--color-blue-deep),var(--color-signal))] bg-clip-text text-[clamp(88px,12vw,160px)] font-bold leading-none tracking-[-0.05em] text-transparent">404</span>
         <h1 className="t-h1">{d.notFound.title}</h1>
         <p className="t-lead">{d.notFound.text}</p>
         <ul className="flex flex-wrap gap-2">

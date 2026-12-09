@@ -17,8 +17,8 @@ Calm, relaxed, blue. One deep navy, one soft sky tint, a cool off-white. All tok
 | `t-lead` | clamp(17px, 1.2vw, 20px) | 400 | 0 | 1.65 (slate) |
 | `t-num` | tabular, 600 | | | |
 
-`t-eyebrow`: 12px, 600, 0.14em, uppercase sans with a 6px blue dot. Use it for section overlines only.
-Captions, meta, counts and breadcrumbs are plain `text-[13px] text-graphite`. Nothing exceeds 84px, even at 2560px.
+`t-label`: 14px, 600, `blue-deep`. Small group labels (filter groups, trust strip, brand grid). There are no uppercase eyebrows or tag lines above headings; headings stand on their own.
+Captions, meta, counts and breadcrumbs are plain `text-[13px] text-graphite`. From 1920px the display, h1, h2 and lead sizes scale up fluidly (display tops out at 108px).
 
 ## Colour
 Everything is derived from the logo blue `#41a7f2` (hue ~205). No other blue hue is used.
@@ -26,7 +26,9 @@ Everything is derived from the logo blue `#41a7f2` (hue ~205). No other blue hue
 - `blue` #2d76ac / `blue-deep` #1e527a: the logo blue deepened, only for text-size blue on light backgrounds (links, accent headline line), where the logo blue itself would be unreadable.
 - Tints of the logo blue for surfaces: `base` #f8fbfd page, `paper` #f0f7fd alternate sections, `sky` #e8f4fd selection/halo, `mist` #e1f1fd soft panels (quote, CTA, business card, process lines via `mist-deep` #c4e2fb), `signal-soft` #8dcaf7 rings.
 - Neutrals are blue-tinted: `ink` #0c253a headings + footer + mobile menu, `slate` #455a6c body, `graphite` #647a8d meta, `line` #e2ecf4, `line-strong` #cbdbe8.
-- Dark navy is reserved for the footer and mobile menu. Process / how-it-works sections are light.
+- Dark navy-to-blue (`.band-ocean`, with `.aurora-ocean`) is used for the reviews band, `CtaPanel` and the footer (`.site-footer`); text on it is white. Process / how-it-works sections are light.
+- Alternate sections are never plain grey: use `.band-sky` (full-bleed light-blue gradient). Inner-page heroes get `.page-hero`, a blue gradient band that runs behind the transparent header.
+- `.text-gradient`: logo-blue gradient text, used for the second line of the home H1 and the 404 number.
 - `tide` #b3dbfa: stronger tint for active nav pills, step rings, swipe dots. `ink-2` #123552: base under photo cards.
 - Gradients (`:root`): `--grad-signal` (header accent line), `--grad-wash` (`.site-wash`, top of every page), `--grad-band` (`.band-sky` full-bleed feature sections, with a faded dot grid), `--grad-scrim` (photo card text scrim).
 - Shadows: `--shadow-glow` (logo-blue glow on primary buttons and the advice tile), `--shadow-card` / `--shadow-card-hover` for photo cards.
@@ -39,7 +41,13 @@ Cards 22-28px radius. `--radius-organic: 32px 120px 32px 32px` (`.organic`) for 
 - `.chip` single-select pill (selected = mist). `.pill-chip` static outlined tag.
 - `.panel-mist` soft accent panel.
 - `PageIntro` takes `media` for the image-beside-text hero (two columns from 1024px), `compact` for list pages.
-- Product cards: white card, soft paper image area with contained photo, lift + image zoom on hover.
+- `.card-soft` (with `border`): the standard content card. White, `mist-deep` edge, soft blue shadow. Do not use `border-line bg-white` for cards.
+- Product cards: white card with `mist-deep` edge, radial white-to-mist image area, lift + blue ring on hover, arrow knob turns on hover.
+- Product gallery: prev/next `.gallery-arrow` buttons (always on touch, on hover from 1024px), `i / n` counter, arrow keys, swipe, scrolling thumbnail strip.
+- Brand logos: mono logos in `public/brand/logos`, colour versions on the same canvas in `public/brand/logos-colour` (found by `colourLogo()` in `lib/logo-size.ts`). They crossfade to colour on hover (home brand grid, catalog brand filter; selected brand tiles stay in colour).
+- Catalog: `.filter-card` sidebar with the search box (`.search-box`, URL param `q`) on top, then category, brand and price range. Below 1024px the search box sits above the toolbar.
+- `Accordion`: separate `.acc-item` cards; the open card gets a light-blue gradient and ring.
+- `.contact-pill`: phone and WhatsApp pills next to the primary button in the home hero.
 - `ServiceCards` (home): 4:5 photo cards (`.svc-card`) with icon chip, arrow, accent bar, kicker, title, summary; closing `.svc-cta` advice tile in logo blue. Desaturated photo comes to full colour on hover (hover devices only). Services without a photo get `.svc-noimg`, a blue tile with the icon as watermark. Swipe row with dots below 640px (`SnapRow`), 2 columns to 1023px, 4 from 1024px.
 - Header: transparent over the page wash at the top, white glass once scrolled, 3px animated logo-blue line on top, `.nav-pill` links (mist pill when hovered or active).
 
@@ -53,4 +61,4 @@ Subtle and reduced-motion safe (one block at the bottom of `globals.css`).
 - No scroll-driven parallax.
 
 ## Layout
-`wrap` caps at 1920px (+ gutters). The mobile action bar is fixed below `lg`; `body` has matching bottom padding so it never covers content. Verified without horizontal scroll from 360 to 2560px.
+`wrap` caps at 2400px. The gutter is fluid: 16px below 640px, 24px to 1023px, then `clamp(40px, 3.2vw, 88px)`, so on wide monitors the logo and content sit near the edges instead of in a narrow centre column. Section spacing grows at 1600px and 2200px; the header grows at 1920px. The mobile action bar is fixed below `lg`; `body` has matching bottom padding so it never covers content. Verified without horizontal scroll from 360 to 2560px.

@@ -7,7 +7,7 @@ import { getDict } from "@/lib/i18n/ui";
 export function SolarCoverage({ lang }: { lang: Locale }) {
   const d = getDict(lang);
   return (
-    <section className="section-y bg-paper" aria-labelledby="coverage-title">
+    <section className="band-sky section-y" aria-labelledby="coverage-title">
       <div className="wrap flex flex-col gap-8 sm:gap-10">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6" data-reveal>
           <div className="flex max-w-[620px] flex-col gap-4">

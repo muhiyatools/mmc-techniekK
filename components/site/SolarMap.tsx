@@ -90,11 +90,11 @@ export function SolarMap({ lang }: { lang: Locale }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative overflow-hidden rounded-[var(--radius-tile)] border border-line bg-white sm:rounded-[var(--radius-card)]">
+      <div className="relative overflow-hidden rounded-[var(--radius-tile)] card-soft border sm:rounded-[var(--radius-card)]">
         <div ref={holder} role="application" aria-label={d.map.mapLabel} className="map-canvas h-[380px] w-full sm:h-[460px] lg:h-[520px]" />
 
         {/* View switch: the local workspace, or the whole country for context. */}
-        <div className="absolute right-3 top-3 z-[500] flex items-center gap-1 rounded-full border border-line bg-white/95 p-1 shadow-[0_8px_24px_-12px_rgb(15_27_38/0.35)] backdrop-blur-sm">
+        <div className="absolute right-3 top-3 z-[500] flex items-center gap-1 rounded-full card-soft border/95 p-1 shadow-[0_8px_24px_-12px_rgb(15_27_38/0.35)] backdrop-blur-sm">
           {(["region", "country"] as const).map((v) => (
             <button
               key={v}

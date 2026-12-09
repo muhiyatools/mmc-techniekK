@@ -6,7 +6,7 @@ import { catalogCategories } from "@/lib/catalog";
 import { getProducts, getServices, getSettings } from "@/lib/content";
 import { type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/ui";
-import { logoSize, opticalSize } from "@/lib/logo-size";
+import { colourLogo, logoSize, opticalSize } from "@/lib/logo-size";
 import { MediaClaims } from "@/lib/media";
 import { pageMeta } from "@/lib/site";
 
@@ -40,12 +40,13 @@ export default async function CatalogPage({ params }: PageProps<"/[lang]/aanbod"
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((b) => {
       const size = b.logo_path ? opticalSize(logoSize(b.logo_path), 1900, 64, 30) : { w: 0, h: 0 };
-      return { id: b.slug, label: b.name, logo: b.logo_path, w: size.w, h: size.h };
+      return { id: b.slug, label: b.name, logo: b.logo_path, colour: b.logo_path ? colourLogo(b.logo_path) : null, w: size.w, h: size.h };
     });
 
-  // Price slider range from the products that have a price; no prices, no slider.
+  // Price slider range from the products that have a price. Until prices are entered in the admin the
+  // slider still shows with a default range; products "on request" stay visible while it is used.
   const prices = products.flatMap((p) => [p.price_from, p.price_to]).filter((n): n is number => typeof n === "number");
-  let priceBounds: PriceBounds | null = null;
+  let priceBounds: PriceBounds = { min: 0, max: 15000, step: 250 };
   if (prices.length) {
     const lo = Math.min(...prices);
     const hi = Math.max(...prices);

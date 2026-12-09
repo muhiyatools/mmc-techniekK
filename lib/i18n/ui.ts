@@ -38,7 +38,6 @@ const nl = {
   prefer: "Liever direct contact?",
   or: "of",
   home: {
-    eyebrow: (city: string, year: number) => `Installateur in ${city} · sinds ${year}`,
     tagHome: "Woning",
     brands: "Merken die we installeren",
     reviewsTitle: "Wat klanten zeggen",
@@ -47,7 +46,6 @@ const nl = {
     faqLead: "Staat uw vraag er niet tussen? Bel of app ons, dan denkt een monteur direct met u mee.",
     homeCta: "Offerte voor uw woning",
     loopCore: "Alles samen",
-    servicesEyebrow: "Wat we doen",
     servicesTitle: "Eén installateur voor uw hele woning.",
     servicesLead: "Van de meterkast tot het dak: onze eigen monteurs ontwerpen, installeren en onderhouden alles zelf.",
     servicesCardTitle: "Twijfelt u wat past?",
@@ -109,6 +107,13 @@ const nl = {
     activeFilters: "Actieve filters",
     closeFilters: "Filters sluiten",
     priceRange: (a: string, b: string) => `${a} tot ${b}`,
+    prevImage: "Vorige afbeelding",
+    nextImage: "Volgende afbeelding",
+    imageOf: (i: number, n: number) => `Afbeelding ${i} van ${n}`,
+    search: "Zoek op product of merk",
+    searchLabel: "Zoeken in het aanbod",
+    clearSearch: "Zoekopdracht wissen",
+    searchChip: (q: string) => `“${q}”`,
   },
   faq: {
     title: "Veelgestelde vragen",
@@ -213,7 +218,6 @@ const nl = {
   business: {
     title: "Voor bedrijven",
     clients: "We werkten onder meer voor",
-    heroLabel: "Hoofdverdeler, bedrijfspand",
     offerTitle: "Wat we voor bedrijven doen",
     offerCta: "Meer over",
     offers: [
@@ -295,7 +299,6 @@ const en: Dict = {
   prefer: "Rather talk to someone?",
   or: "or",
   home: {
-    eyebrow: (city: string, year: number) => `Installer in ${city} · since ${year}`,
     tagHome: "Home",
     brands: "Brands we install",
     reviewsTitle: "What customers say",
@@ -304,7 +307,6 @@ const en: Dict = {
     faqLead: "Question not listed? Call or message us and a fitter will think it through with you.",
     homeCta: "Quote for your home",
     loopCore: "All together",
-    servicesEyebrow: "What we do",
     servicesTitle: "One installer for your whole home.",
     servicesLead: "From the consumer unit to the roof: our own fitters design, install and maintain everything themselves.",
     servicesCardTitle: "Not sure what fits?",
@@ -366,6 +368,13 @@ const en: Dict = {
     activeFilters: "Active filters",
     closeFilters: "Close filters",
     priceRange: (a: string, b: string) => `${a} to ${b}`,
+    prevImage: "Previous image",
+    nextImage: "Next image",
+    imageOf: (i: number, n: number) => `Image ${i} of ${n}`,
+    search: "Search by product or brand",
+    searchLabel: "Search the range",
+    clearSearch: "Clear search",
+    searchChip: (q: string) => `“${q}”`,
   },
   faq: {
     title: "Frequently asked questions",
@@ -470,7 +479,6 @@ const en: Dict = {
   business: {
     title: "For businesses",
     clients: "Clients include",
-    heroLabel: "Main distribution board, commercial building",
     offerTitle: "What we do for businesses",
     offerCta: "More about",
     offers: [

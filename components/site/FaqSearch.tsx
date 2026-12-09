@@ -43,7 +43,7 @@ export function FaqSearch({ lang, groups }: { lang: Locale; groups: FaqGroup[] }
         {filtered.length === 0 && <p className="text-slate">{d.faq.none(query)}</p>}
         {filtered.map((g) => (
           <section key={g.id} id={g.id} aria-labelledby={`${g.id}-h`} className="scroll-mt-[calc(var(--header-h)+24px)]" data-reveal>
-            <h2 id={`${g.id}-h`} className="t-eyebrow mb-4">
+            <h2 id={`${g.id}-h`} className="t-h3 mb-4 text-[20px] text-blue-deep sm:text-[22px]">
               {g.title}
             </h2>
             <Accordion size="sm" defaultOpen={q && g.items.length < 4 ? g.items[0].id : null} items={g.items.map((i) => ({ id: i.id, title: i.q, content: <p>{i.a}</p> }))} />

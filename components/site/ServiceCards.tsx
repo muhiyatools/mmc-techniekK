@@ -19,7 +19,6 @@ export function ServiceCards({ lang, services, links }: { lang: Locale; services
       <div className="wrap flex flex-col gap-10 sm:gap-14">
         <div className="grid items-end gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div className="flex flex-col gap-4" data-reveal>
-            <p className="t-eyebrow">{d.home.servicesEyebrow}</p>
             <h2 id="services-title" className="t-h2 max-w-[680px]">
               {d.home.servicesTitle}
             </h2>

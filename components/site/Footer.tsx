@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CertLogos } from "@/components/site/CertLogos";
+import { ButtonLink } from "@/components/ui/Button";
 import type { Settings } from "@/lib/content/types";
 import { href, t, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/ui";
@@ -22,13 +23,20 @@ export function Footer({ lang, nav, settings, legal }: { lang: Locale; nav: NavM
     { slug: "algemene-voorwaarden", label: d.footer.terms },
   ].filter((l) => legal.includes(l.slug));
 
-  const linkCls = "text-[15px] text-on-dark transition-colors hover:text-white";
+  const linkCls = "footer-link text-[15px] text-on-dark";
 
   return (
-    <footer className="on-dark bg-ink pb-8 pt-16 text-white sm:pt-[88px]">
-      <div className="wrap flex flex-col gap-14 sm:gap-16">
-        <div className="border-b border-on-dark-line pb-12 sm:pb-14">
+    <footer className="site-footer on-dark pb-8 pt-16 text-white sm:pt-[88px]">
+      <div className="header-accent absolute inset-x-0 top-0" aria-hidden="true" />
+      <div className="wrap relative flex flex-col gap-14 sm:gap-16">
+        <div className="flex flex-wrap items-end justify-between gap-8 border-b border-on-dark-line pb-12 sm:pb-14">
           <Image src="/brand/logo-dark.svg" alt="MMC Techniek B.V." width={182} height={84} className="h-14 w-auto sm:h-[72px]" />
+          <div className="flex flex-col items-start gap-4 sm:items-end">
+            <p className="max-w-[420px] text-[clamp(20px,1.6vw,26px)] font-semibold leading-snug tracking-[-0.01em] text-white sm:text-right">{d.ctaGeneric.title}</p>
+            <ButtonLink href={href(lang, "/offerte")} variant="on-dark" size="sm">
+              {d.cta.quote}
+            </ButtonLink>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-10 xs:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.3fr]">
@@ -75,7 +83,7 @@ export function Footer({ lang, nav, settings, legal }: { lang: Locale; nav: NavM
           </span>
           <span className="flex gap-6">
             {legalLinks.map((l) => (
-              <Link key={l.slug} href={href(lang, `/${l.slug}`)} className="text-sm text-on-dark transition-colors hover:text-white">
+              <Link key={l.slug} href={href(lang, `/${l.slug}`)} className="footer-link text-sm text-on-dark">
                 {l.label}
               </Link>
             ))}

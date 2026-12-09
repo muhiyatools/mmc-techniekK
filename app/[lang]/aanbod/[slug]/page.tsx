@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/aanbod/
 
   return (
     <>
-      <section className="pb-[var(--section)] pt-8 sm:pt-12">
+      <section className="page-hero pb-[var(--section)] pt-8 sm:pt-12">
         <div className="wrap flex flex-col gap-8">
           <Breadcrumbs
             lang={lang}
@@ -79,7 +79,10 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/aanbod/
                       </span>
                     ),
                   )}
-                  <Link href={href(lang, `/diensten/${product.service.slug}`)} className="pill-chip bg-white transition-colors hover:text-ink">
+                  <Link href={href(lang, `/diensten/${product.service.slug}`)} className="group inline-flex items-center gap-2 text-[14px] font-semibold text-blue transition-colors hover:text-blue-deep">
+                    <span className="grid size-8 place-items-center rounded-[10px] bg-mist transition-colors group-hover:bg-signal group-hover:text-ink">
+                      <Icon name={product.service.slug as never} size={16} />
+                    </span>
                     {t(product.service.title, lang)}
                   </Link>
                 </div>
@@ -119,7 +122,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/aanbod/
       </section>
 
       {related.length > 0 && (
-        <section className="section-y bg-paper" aria-labelledby="related-title">
+        <section className="band-sky section-y" aria-labelledby="related-title">
           <div className="wrap flex flex-col gap-10">
             <h2 id="related-title" className="t-h2" data-reveal>
               {d.catalog.related}
