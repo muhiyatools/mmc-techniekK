@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
+import { figtree } from "../fonts";
 import "../globals.css";
-
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "MMC Beheer", template: "%s · MMC Beheer" },

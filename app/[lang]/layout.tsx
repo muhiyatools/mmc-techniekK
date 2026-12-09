@@ -1,7 +1,6 @@
 /* The draft-mode exit is a route handler that redirects, so it has to be a plain link. */
 /* eslint-disable @next/next/no-html-link-for-pages */
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
@@ -15,9 +14,8 @@ import { getPublishedPageSlugs, getServices, getSettings } from "@/lib/content";
 import { htmlLang, isLocale, locales, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/ui";
 import { SITE_URL } from "@/lib/site";
+import { figtree } from "../fonts";
 import "../globals.css";
-
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-figtree", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
