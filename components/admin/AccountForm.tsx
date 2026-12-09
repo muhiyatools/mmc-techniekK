@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { updateOwnName } from "@/lib/admin/actions";
 import { createClient } from "@/lib/supabase/browser";
+import { useTr } from "./Lang";
 import { SignOutButton } from "./SignOutButton";
 import { toast } from "./Toast";
 
@@ -12,6 +13,7 @@ const primary = "h-10 self-start rounded-lg bg-blue px-4 font-semibold text-whit
 
 export function AccountForm({ name: initial, welcome }: { name: string; welcome: boolean }) {
   const router = useRouter();
+  const { tr } = useTr();
   const [name, setName] = useState(initial);
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -23,7 +25,7 @@ export function AccountForm({ name: initial, welcome }: { name: string; welcome:
     start(async () => {
       const res = await updateOwnName(name);
       if (!res.ok) return toast(res.error, "error");
-      toast("Naam opgeslagen");
+      toast(tr("Naam opgeslagen"));
       router.refresh();
     });
   };
@@ -31,14 +33,14 @@ export function AccountForm({ name: initial, welcome }: { name: string; welcome:
   const savePassword = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 10) return setError("Kies een wachtwoord van minstens 10 tekens.");
-    if (password !== repeat) return setError("De twee wachtwoorden zijn niet gelijk.");
+    if (password.length < 10) return setError(tr("Kies een wachtwoord van minstens 10 tekens."));
+    if (password !== repeat) return setError(tr("De twee wachtwoorden zijn niet gelijk."));
     start(async () => {
       const { error } = await createClient().auth.updateUser({ password });
-      if (error) return setError(error.message.includes("same") ? "Kies een ander wachtwoord dan het huidige." : "Wachtwoord wijzigen lukte niet. Probeer het opnieuw of vraag een nieuwe link aan.");
+      if (error) return setError(error.message.includes("same") ? tr("Kies een ander wachtwoord dan het huidige.") : tr("Wachtwoord wijzigen lukte niet. Probeer het opnieuw of vraag een nieuwe link aan."));
       setPassword("");
       setRepeat("");
-      toast("Wachtwoord gewijzigd");
+      toast(tr("Wachtwoord gewijzigd"));
       if (welcome) router.replace("/admin");
     });
   };
@@ -47,33 +49,33 @@ export function AccountForm({ name: initial, welcome }: { name: string; welcome:
     <div className="flex max-w-[1000px] flex-col gap-5 p-4 sm:p-6">
       {welcome && (
         <div role="status" className="rounded-xl bg-sky p-5 text-blue-deep">
-          <strong className="block text-[16px]">Kies een wachtwoord</strong>
-          Welkom. Stel hieronder een wachtwoord in, dan kunt u de volgende keer gewoon inloggen.
+          <strong className="block text-[16px]">{tr("Kies een wachtwoord")}</strong>
+          {tr("Welkom. Stel hieronder een wachtwoord in, dan kunt u de volgende keer gewoon inloggen.")}
         </div>
       )}
 
       <form onSubmit={saveName} className="flex flex-col gap-3 rounded-xl border border-line p-5">
-        <h2 className="text-[17px] font-bold">Naam</h2>
+        <h2 className="text-[17px] font-bold">{tr("Naam")}</h2>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold">Uw naam</span>
+          <span className="text-[13px] font-semibold">{tr("Uw naam")}</span>
           <input className={input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
         </label>
         <button type="submit" disabled={pending || name.trim() === initial} className={primary}>
-          Opslaan
+          {tr("Opslaan")}
         </button>
       </form>
 
       <form onSubmit={savePassword} className="flex flex-col gap-3 rounded-xl border border-line p-5">
-        <h2 className="text-[17px] font-bold">{welcome ? "Wachtwoord kiezen" : "Wachtwoord wijzigen"}</h2>
+        <h2 className="text-[17px] font-bold">{welcome ? tr("Wachtwoord kiezen") : tr("Wachtwoord wijzigen")}</h2>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold">Nieuw wachtwoord</span>
+          <span className="text-[13px] font-semibold">{tr("Nieuw wachtwoord")}</span>
           <input className={input} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby="pw-hint" />
           <span id="pw-hint" className="text-[12px] text-graphite">
-            Minstens 10 tekens.
+            {tr("Minstens 10 tekens.")}
           </span>
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold">Herhaal wachtwoord</span>
+          <span className="text-[13px] font-semibold">{tr("Herhaal wachtwoord")}</span>
           <input className={input} type="password" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} />
         </label>
         {error && (
@@ -82,12 +84,12 @@ export function AccountForm({ name: initial, welcome }: { name: string; welcome:
           </p>
         )}
         <button type="submit" disabled={pending || !password} className={primary}>
-          {welcome ? "Wachtwoord instellen" : "Wachtwoord wijzigen"}
+          {welcome ? tr("Wachtwoord instellen") : tr("Wachtwoord wijzigen")}
         </button>
       </form>
 
       <div className="flex rounded-xl border border-line p-5">
-        <SignOutButton className="h-10 rounded-lg px-4 font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]">Uitloggen</SignOutButton>
+        <SignOutButton className="h-10 rounded-lg px-4 font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]" />
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { saveHomeSection, saveSetting } from "@/lib/admin/actions";
 import type { FieldDef } from "@/lib/admin/content-types";
 import { FieldInput, type MediaLite } from "./ContentEditor";
+import { useTr } from "./Lang";
 import { toast } from "./Toast";
 
 /** `self`: the stored value is the single field itself (hours, certifications), not an object of fields. */
@@ -14,6 +15,7 @@ export type SectionDef = { key: string; title: string; description?: string; fie
  * each saved on its own.
  */
 export function SectionsEditor({ target, sections, initial, media }: { target: "home" | "settings"; sections: SectionDef[]; initial: Record<string, unknown>; media: Record<string, MediaLite> }) {
+  const { tr } = useTr();
   const [values, setValues] = useState(initial);
   const [dirty, setDirty] = useState<Record<string, boolean>>({});
   const [mediaCache, setMediaCache] = useState(media);
@@ -24,7 +26,7 @@ export function SectionsEditor({ target, sections, initial, media }: { target: "
       const res = target === "home" ? await saveHomeSection(key, values[key]) : await saveSetting(key, values[key]);
       if (!res.ok) return toast(res.error, "error");
       setDirty((d) => ({ ...d, [key]: false }));
-      toast("Opgeslagen");
+      toast(tr("Opgeslagen"));
     });
 
   return (
@@ -34,12 +36,12 @@ export function SectionsEditor({ target, sections, initial, media }: { target: "
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
               <h2 id={`sec-${s.key}`} className="text-[17px] font-bold">
-                {s.title}
+                {tr(s.title)}
               </h2>
-              {s.description && <p className="text-graphite">{s.description}</p>}
+              {s.description && <p className="text-graphite">{tr(s.description)}</p>}
             </div>
             <button type="button" disabled={pending || !dirty[s.key]} onClick={() => save(s.key)} className="h-9 rounded-lg bg-blue px-4 font-semibold text-white hover:bg-blue-deep disabled:bg-line disabled:text-graphite">
-              {dirty[s.key] ? "Opslaan" : "Opgeslagen"}
+              {dirty[s.key] ? tr("Opslaan") : tr("Opgeslagen")}
             </button>
           </div>
           {s.fields.map((f) => (

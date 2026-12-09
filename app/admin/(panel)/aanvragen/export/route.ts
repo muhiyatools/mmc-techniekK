@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminUser, hasRole } from "@/lib/admin/auth";
-import { LEAD_STATUSES, PROPERTY_LABEL, STATUS_LABEL, TIMING_LABEL, TOPIC_LABEL, type LeadStatus } from "@/lib/admin/leads";
+import { getTr } from "@/lib/admin/lang";
+import { LEAD_STATUSES, PROPERTY_LABEL, STATUS_LABEL, TIMING_LABEL, TOPIC_LABEL } from "@/lib/admin/leads";
 import { createClient } from "@/lib/supabase/server";
 
 /** CSV of the (filtered) inbox, for Excel: semicolon-separated, UTF-8 with BOM. */
 export async function GET(request: NextRequest) {
   const user = await getAdminUser();
-  if (!hasRole(user, "admin")) return new NextResponse("Geen toegang", { status: 403 });
+  const { tr, locale } = await getTr();
+  if (!hasRole(user, "admin")) return new NextResponse(tr("Geen toegang"), { status: 403 });
   const status = request.nextUrl.searchParams.get("status") ?? "all";
   const q = (request.nextUrl.searchParams.get("q") ?? "").toLowerCase();
 
@@ -25,21 +27,22 @@ export async function GET(request: NextRequest) {
     const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
     return `"${safe.replace(/"/g, '""')}"`;
   };
-  const header = ["Referentie", "Ontvangen", "Status", "Soort", "Naam", "E-mail", "Telefoon", "Postcode", "Huisnummer", "Type pand", "Start", "Diensten", "Product", "Toelichting", "Taal", "Bron"];
+  const header = ["Referentie", "Ontvangen", "Status", "Soort", "Naam", "E-mail", "Telefoon", "Postcode", "Huisnummer", "Type pand", "Start", "Diensten", "Product", "Toelichting", "Taal", "Bron"].map((h) => tr(h));
+  const label = (map: Record<string, string>, v: string) => (map[v] ? tr(map[v]) : v);
   const lines = rows.map((l) =>
     [
       l.ref,
-      new Date(l.created_at).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam" }),
-      STATUS_LABEL[l.status as LeadStatus] ?? l.status,
+      new Date(l.created_at).toLocaleString(locale, { timeZone: "Europe/Amsterdam" }),
+      label(STATUS_LABEL, l.status),
       l.kind,
       l.name,
       l.email,
       l.phone,
       l.postcode,
       l.house_number,
-      l.property_type ? PROPERTY_LABEL[l.property_type] ?? l.property_type : "",
-      l.timing ? TIMING_LABEL[l.timing] ?? l.timing : "",
-      (l.services?.length ? l.services : l.service_slug ? [l.service_slug] : []).map((s) => TOPIC_LABEL[s] ?? s).join(", "),
+      l.property_type ? label(PROPERTY_LABEL, l.property_type) : "",
+      l.timing ? label(TIMING_LABEL, l.timing) : "",
+      (l.services?.length ? l.services : l.service_slug ? [l.service_slug] : []).map((s) => label(TOPIC_LABEL, s)).join(", "),
       l.product_slug,
       l.message,
       l.locale,
@@ -51,6 +54,6 @@ export async function GET(request: NextRequest) {
   const csv = "﻿" + [header.map(cell).join(";"), ...lines].join("\r\n");
   const date = new Date().toISOString().slice(0, 10);
   return new NextResponse(csv, {
-    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="aanvragen-${date}.csv"`, "Cache-Control": "no-store" },
+    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${tr("aanvragen")}-${date}.csv"`, "Cache-Control": "no-store" },
   });
 }

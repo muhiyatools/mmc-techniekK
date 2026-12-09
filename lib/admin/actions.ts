@@ -7,6 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { slugify } from "@/lib/slugify";
 import { SITE_URL } from "@/lib/site";
 import { requireAction, type Role } from "./auth";
+import { getTr } from "./lang";
+import type { Tr } from "./i18n";
 import { LEAD_STATUSES, type LeadStatus } from "./leads";
 
 export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
@@ -15,7 +17,8 @@ export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; 
 
 
 export async function setLeadStatus(id: string, status: LeadStatus): Promise<ActionResult> {
-  if (!LEAD_STATUSES.includes(status)) return { ok: false, error: "Ongeldige status" };
+  const { tr } = await getTr();
+  if (!LEAD_STATUSES.includes(status)) return { ok: false, error: tr("Ongeldige status") };
   const { db } = await requireAction("admin");
   const { error } = await db.from("quote_requests").update({ status }).eq("id", id);
   return error ? { ok: false, error: error.message } : { ok: true };
@@ -30,7 +33,7 @@ export async function assignLead(id: string, assignee: string | null): Promise<A
 export async function addLeadEvent(id: string, type: "note" | "call" | "email" | "whatsapp", body: string): Promise<ActionResult> {
   const { db, user } = await requireAction("admin");
   const text = body.trim().slice(0, 4000);
-  if (type === "note" && !text) return { ok: false, error: "Schrijf eerst een notitie." };
+  if (type === "note" && !text) return { ok: false, error: (await getTr()).tr("Schrijf eerst een notitie.") };
   const { error } = await db.from("lead_events").insert({ lead_id: id, type, body: text || null, actor: user.id });
   return error ? { ok: false, error: error.message } : { ok: true };
 }
@@ -79,12 +82,13 @@ export type MediaRow = {
  */
 export async function createUploadTarget(name: string): Promise<ActionResult<{ path: string; token: string; proof: string }>> {
   const { db } = await requireAction("editor");
+  const { tr } = await getTr();
   const ext = (/\.([a-z0-9]+)$/i.exec(String(name ?? ""))?.[1] ?? "").toLowerCase().replace("jpeg", "jpg");
-  if (!EXTENSIONS.includes(ext)) return { ok: false, error: "Alleen JPG, PNG, WebP of AVIF." };
+  if (!EXTENSIONS.includes(ext)) return { ok: false, error: tr("Alleen JPG, PNG, WebP of AVIF.") };
   const stem = slugify(String(name ?? "").replace(/\.[^.]+$/, "")).slice(0, 60) || "foto";
   const path = `photos/${stem}-${randomBytes(3).toString("hex")}.${ext}`;
   const { data, error } = await db.storage.from("media").createSignedUploadUrl(path);
-  if (error || !data?.token) return { ok: false, error: `Upload voorbereiden mislukt: ${error?.message ?? "onbekende fout"}.` };
+  if (error || !data?.token) return { ok: false, error: tr("Upload voorbereiden mislukt: {msg}.", { msg: error?.message ?? tr("onbekende fout") }) };
   return { ok: true, data: { path, token: data.token, proof: signPath(path) } };
 }
 
@@ -96,19 +100,20 @@ export async function createUploadTarget(name: string): Promise<ActionResult<{ p
  */
 export async function finalizeMediaUpload(input: { path: string; proof: string; altNl: string; altEn?: string }): Promise<ActionResult<{ id: string; duplicate: boolean; media: MediaRow }>> {
   const { db } = await requireAction("editor");
+  const { tr } = await getTr();
   const path = String(input?.path ?? "");
   const proof = String(input?.proof ?? "");
   const altNl = String(input?.altNl ?? "").trim().slice(0, 300);
   const altEn = String(input?.altEn ?? "").trim().slice(0, 300);
-  if (!UPLOAD_PATH.test(path) || !isIssuedPath(path, proof)) return { ok: false, error: "Onbekende upload. Probeer het opnieuw." };
-  if (!altNl) return { ok: false, error: "Beschrijf wat er op de foto staat (alt-tekst). Dat is verplicht." };
+  if (!UPLOAD_PATH.test(path) || !isIssuedPath(path, proof)) return { ok: false, error: tr("Onbekende upload. Probeer het opnieuw.") };
+  if (!altNl) return { ok: false, error: tr("Beschrijf wat er op de foto staat (alt-tekst). Dat is verplicht.") };
 
   const bucket = db.storage.from("media");
   const { data: blob, error: downloadError } = await bucket.download(path);
-  if (downloadError || !blob) return { ok: false, error: `De upload is niet ontvangen (${downloadError?.message ?? "onbekend"}).` };
+  if (downloadError || !blob) return { ok: false, error: tr("De upload is niet ontvangen ({msg}).", { msg: downloadError?.message ?? tr("onbekend") }) };
   if (blob.size > MAX_BYTES) {
     await bucket.remove([path]);
-    return { ok: false, error: "Het bestand is groter dan 10 MB." };
+    return { ok: false, error: tr("Het bestand is groter dan 10 MB.") };
   }
 
   let body: Buffer;
@@ -126,7 +131,7 @@ export async function finalizeMediaUpload(input: { path: string; proof: string; 
     meta = await sharp(body).metadata();
   } catch {
     await bucket.remove([path]);
-    return { ok: false, error: "Dit bestand is geen geldige afbeelding." };
+    return { ok: false, error: tr("Dit bestand is geen geldige afbeelding.") };
   }
 
   const sha256 = createHash("sha256").update(body).digest("hex");
@@ -139,7 +144,7 @@ export async function finalizeMediaUpload(input: { path: string; proof: string; 
 
   const contentType = FORMATS[meta.format!];
   const clean = await bucket.upload(path, body, { contentType, cacheControl: "31536000", upsert: true });
-  if (clean.error) return { ok: false, error: `Opslaan mislukt: ${clean.error.message}` };
+  if (clean.error) return { ok: false, error: tr("Opslaan mislukt: {msg}", { msg: clean.error.message }) };
 
   const { dominant } = await sharp(body).stats();
   const hex = "#" + [dominant.r, dominant.g, dominant.b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
@@ -181,8 +186,9 @@ export async function listMedia(): Promise<MediaRow[]> {
 
 export async function updateMedia(id: string, alt: { nl: string; en?: string }, focal: { x: number; y: number }): Promise<ActionResult> {
   const { db } = await requireAction("editor");
+  const { tr } = await getTr();
   const nl = alt.nl.trim().slice(0, 300);
-  if (!nl) return { ok: false, error: "De Nederlandse alt-tekst is verplicht." };
+  if (!nl) return { ok: false, error: tr("De Nederlandse alt-tekst is verplicht.") };
   const en = alt.en?.trim().slice(0, 300);
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   const { error } = await db.from("media").update({ alt: en ? { nl, en } : { nl }, focal_x: clamp(focal.x), focal_y: clamp(focal.y) }).eq("id", id);
@@ -194,11 +200,12 @@ export async function updateMedia(id: string, alt: { nl: string; en?: string }, 
 /** Only unused media can be deleted, so nothing on the site breaks. */
 export async function deleteMedia(id: string): Promise<ActionResult> {
   const { db } = await requireAction("editor");
+  const { tr } = await getTr();
   const { data: usage } = await db.from("media_usage").select("uses").eq("media_id", id).maybeSingle();
-  if (Number(usage?.uses ?? 0) > 0) return { ok: false, error: "Deze foto wordt nog gebruikt. Haal hem eerst weg waar hij staat." };
+  if (Number(usage?.uses ?? 0) > 0) return { ok: false, error: tr("Deze foto wordt nog gebruikt. Haal hem eerst weg waar hij staat.") };
   const { data: row } = await db.from("media").select("bucket, path").eq("id", id).single();
-  if (!row) return { ok: false, error: "Niet gevonden." };
-  if (row.bucket !== "media") return { ok: false, error: "Productfoto's uit het oude beheer worden bewaard." };
+  if (!row) return { ok: false, error: tr("Niet gevonden.") };
+  if (row.bucket !== "media") return { ok: false, error: tr("Productfoto's uit het oude beheer worden bewaard.") };
   const { error } = await db.from("media").delete().eq("id", id);
   if (error) return { ok: false, error: error.message };
   await db.storage.from("media").remove([row.path]);
@@ -209,40 +216,40 @@ export async function deleteMedia(id: string): Promise<ActionResult> {
 // ---------------------------------------------------------------- settings + home
 
 const str = (v: unknown, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-const url = (v: unknown) => {
+const url = (v: unknown, tr: Tr) => {
   const s = str(v, 500);
   if (!s) return { value: null as string | null };
   try {
     const u = new URL(s);
-    return u.protocol === "https:" || u.protocol === "http:" ? { value: u.toString() } : { error: "Gebruik een link die met https:// begint." };
+    return u.protocol === "https:" || u.protocol === "http:" ? { value: u.toString() } : { error: tr("Gebruik een link die met https:// begint.") };
   } catch {
-    return { error: "Dit is geen geldige link." };
+    return { error: tr("Dit is geen geldige link.") };
   }
 };
 
 /** Checks and cleans one site_settings document before it is stored. */
-function cleanSetting(key: string, value: unknown): { ok: true; value: unknown } | { ok: false; error: string } {
+function cleanSetting(key: string, value: unknown, tr: Tr): { ok: true; value: unknown } | { ok: false; error: string } {
   const o = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const localized = (label: string) => {
     const nl = str(o.nl, 400);
-    if (!nl) return { ok: false as const, error: `${label}: de Nederlandse tekst is verplicht.` };
+    if (!nl) return { ok: false as const, error: tr("{label}: de Nederlandse tekst is verplicht.", { label: tr(label) }) };
     // Keep other keys (such as an owner note) as they are.
     return { ok: true as const, value: { ...o, nl, en: str(o.en, 400) } };
   };
   switch (key) {
     case "company": {
       const founded = Number(o.founded);
-      if (!str(o.name)) return { ok: false, error: "Vul de bedrijfsnaam in." };
-      if (!Number.isInteger(founded) || founded < 1900 || founded > new Date().getFullYear()) return { ok: false, error: "Vul een geldig oprichtingsjaar in." };
+      if (!str(o.name)) return { ok: false, error: tr("Vul de bedrijfsnaam in.") };
+      if (!Number.isInteger(founded) || founded < 1900 || founded > new Date().getFullYear()) return { ok: false, error: tr("Vul een geldig oprichtingsjaar in.") };
       return { ok: true, value: { name: str(o.name), founded, kvk: str(o.kvk, 20), btw: str(o.btw, 30) } };
     }
     case "contact": {
       const email = str(o.email);
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "Vul een geldig e-mailadres in." };
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: tr("Vul een geldig e-mailadres in.") };
       const phone = str(o.phone, 20).replace(/[\s-]/g, "");
-      if (!/^\+?\d{9,15}$/.test(phone)) return { ok: false, error: "Het telefoonnummer is ongeldig. Gebruik bijvoorbeeld +31634311225." };
-      const maps = url(o.maps_url);
-      if (maps.error) return { ok: false, error: `Link naar de kaart: ${maps.error}` };
+      if (!/^\+?\d{9,15}$/.test(phone)) return { ok: false, error: tr("Het telefoonnummer is ongeldig. Gebruik bijvoorbeeld +31634311225.") };
+      const maps = url(o.maps_url, tr);
+      if (maps.error) return { ok: false, error: `${tr("Link naar de kaart")}: ${maps.error}` };
       return {
         ok: true,
         value: { street: str(o.street), postcode: str(o.postcode, 12), city: str(o.city), phone, phone_display: str(o.phone_display, 30), whatsapp: str(o.whatsapp, 20).replace(/\D/g, ""), email, maps_url: maps.value ?? "" },
@@ -256,25 +263,26 @@ function cleanSetting(key: string, value: unknown): { ok: true; value: unknown }
       return localized("WhatsApp-bericht");
     case "certifications": {
       const list = (Array.isArray(value) ? value : []).map((x) => str(x, 60)).filter(Boolean);
-      if (list.length > 12) return { ok: false, error: "Maximaal 12 certificeringen." };
+      if (list.length > 12) return { ok: false, error: tr("Maximaal 12 certificeringen.") };
       return { ok: true, value: [...new Set(list)] };
     }
     case "social": {
-      const g = url(o.google_reviews_url);
-      const i = url(o.instagram_url);
-      if (g.error) return { ok: false, error: `Google-reviews: ${g.error}` };
+      const g = url(o.google_reviews_url, tr);
+      const i = url(o.instagram_url, tr);
+      if (g.error) return { ok: false, error: `${tr("Google-reviews")}: ${g.error}` };
       if (i.error) return { ok: false, error: `Instagram: ${i.error}` };
       return { ok: true, value: { google_reviews_url: g.value, instagram_url: i.value } };
     }
     default:
-      return { ok: false, error: "Onbekende instelling." };
+      return { ok: false, error: tr("Onbekende instelling.") };
   }
 }
 
 export async function saveSetting(key: string, value: unknown): Promise<ActionResult> {
   const { db } = await requireAction("admin");
-  if (!/^[a-z_]+$/.test(key)) return { ok: false, error: "Ongeldige sleutel" };
-  const clean = cleanSetting(key, value);
+  const { tr } = await getTr();
+  if (!/^[a-z_]+$/.test(key)) return { ok: false, error: tr("Ongeldige sleutel") };
+  const clean = cleanSetting(key, value, tr);
   if (!clean.ok) return clean;
   const { error } = await db.from("site_settings").upsert({ key, value: clean.value as never });
   if (error) return { ok: false, error: error.message };
@@ -284,7 +292,7 @@ export async function saveSetting(key: string, value: unknown): Promise<ActionRe
 
 export async function saveHomeSection(key: string, content: unknown): Promise<ActionResult> {
   const { db } = await requireAction("editor");
-  if (!/^[a-z_]+$/.test(key)) return { ok: false, error: "Ongeldige sleutel" };
+  if (!/^[a-z_]+$/.test(key)) return { ok: false, error: (await getTr()).tr("Ongeldige sleutel") };
   const { error } = await db.from("home_sections").upsert({ key, content: content as never });
   if (error) return { ok: false, error: error.message };
   revalidateTag("home", { expire: 0 });
@@ -295,15 +303,16 @@ export async function saveHomeSection(key: string, content: unknown): Promise<Ac
 
 export async function inviteUser(email: string, name: string, role: Role): Promise<ActionResult> {
   await requireAction("owner");
+  const { tr } = await getTr();
   const clean = email.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) return { ok: false, error: "Ongeldig e-mailadres." };
-  if (!["editor", "admin", "owner"].includes(role)) return { ok: false, error: "Ongeldige rol." };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) return { ok: false, error: tr("Ongeldig e-mailadres.") };
+  if (!["editor", "admin", "owner"].includes(role)) return { ok: false, error: tr("Ongeldige rol.") };
   const admin = createAdminClient();
   const { data, error } = await admin.auth.admin.inviteUserByEmail(clean, {
     redirectTo: `${SITE_URL}/admin/auth/callback`,
     data: { full_name: name.trim().slice(0, 120) },
   });
-  if (error) return { ok: false, error: error.message.includes("already") ? "Dit e-mailadres heeft al een account." : error.message };
+  if (error) return { ok: false, error: error.message.includes("already") ? tr("Dit e-mailadres heeft al een account.") : error.message };
   // Service role: the profile guard allows it (no auth.uid()).
   await admin.from("profiles").update({ role, active: true, full_name: name.trim().slice(0, 120) }).eq("id", data.user.id);
   return { ok: true };
@@ -311,11 +320,12 @@ export async function inviteUser(email: string, name: string, role: Role): Promi
 
 export async function setUserAccess(id: string, patch: { role?: Role; active?: boolean }): Promise<ActionResult> {
   const { db, user } = await requireAction("owner");
+  const { tr } = await getTr();
   if (id === user.id && (patch.active === false || (patch.role && patch.role !== "owner"))) {
-    return { ok: false, error: "U kunt uw eigen toegang niet beperken. Laat een andere eigenaar dat doen." };
+    return { ok: false, error: tr("U kunt uw eigen toegang niet beperken. Laat een andere eigenaar dat doen.") };
   }
   const { error } = await db.from("profiles").update(patch).eq("id", id);
-  return error ? { ok: false, error: error.message.includes("owner") ? "Er moet minstens één actieve eigenaar zijn." : error.message } : { ok: true };
+  return error ? { ok: false, error: error.message.includes("owner") ? tr("Er moet minstens één actieve eigenaar zijn.") : error.message } : { ok: true };
 }
 
 export async function updateOwnName(name: string): Promise<ActionResult> {

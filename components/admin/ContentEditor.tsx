@@ -8,6 +8,7 @@ import type { MediaRow } from "@/lib/admin/actions";
 import { deleteContent, saveContent } from "@/lib/admin/content-actions";
 import type { FieldDef } from "@/lib/admin/content-types";
 import { slugify } from "@/lib/slugify";
+import { useTr } from "./Lang";
 import { MediaPicker, Thumb } from "./MediaPicker";
 import { toast } from "./Toast";
 
@@ -46,6 +47,7 @@ export function ContentEditor({
   publicPath: string | null;
 }) {
   const router = useRouter();
+  const { tr } = useTr();
   const [data, setData] = useState<Data>(initial);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<{ text: string; field?: string } | null>(null);
@@ -85,19 +87,19 @@ export function ContentEditor({
         return;
       }
       setDirty(false);
-      toast("Opgeslagen");
+      toast(tr("Opgeslagen"));
       if (andView && publicPath) window.open(`/api/draft?path=${encodeURIComponent(publicPath)}`, "_blank", "noopener");
       if (!id) router.replace(`/admin/inhoud/${typeKey}/${res.id}`);
       else router.refresh();
     });
 
   const remove = () => {
-    if (!id || !window.confirm(`Deze ${singular} verwijderen? Dit kan niet ongedaan worden. Kies anders "Concept" om hem te verbergen.`)) return;
+    if (!id || !window.confirm(tr('Deze {singular} verwijderen? Dit kan niet ongedaan worden. Kies anders "Concept" om hem te verbergen.', { singular }))) return;
     start(async () => {
       const res = await deleteContent(typeKey, id);
       if (!res.ok) return toast(res.error, "error");
       setDirty(false);
-      toast("Verwijderd");
+      toast(tr("Verwijderd"));
       router.replace(`/admin/inhoud/${typeKey}`);
     });
   };
@@ -116,16 +118,16 @@ export function ContentEditor({
           <Icon name="arrowLeft" size={15} />
           {typeLabel}
         </Link>
-        <span className="text-[12px] text-graphite">{dirty ? "Niet opgeslagen wijzigingen" : id ? "Alles opgeslagen" : ""}</span>
+        <span className="text-[12px] text-graphite">{dirty ? tr("Niet opgeslagen wijzigingen") : id ? tr("Alles opgeslagen") : ""}</span>
         <div className="ml-auto flex gap-2">
           {publicPath && id && (
             <button type="button" onClick={() => save(true)} disabled={pending} className="flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] hover:bg-paper">
               <Icon name="eye" size={15} />
-              <span className="hidden sm:inline">Opslaan en bekijken</span>
+              <span className="hidden sm:inline">{tr("Opslaan en bekijken")}</span>
             </button>
           )}
           <button type="submit" disabled={pending} className="h-9 rounded-lg bg-blue px-4 font-semibold text-white hover:bg-blue-deep disabled:opacity-60">
-            {pending ? "Bezig…" : "Opslaan"}
+            {pending ? tr("Bezig…") : tr("Opslaan")}
           </button>
         </div>
       </div>
@@ -156,10 +158,10 @@ export function ContentEditor({
 
         {id && (
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-6">
-            <span className="text-graphite">Verwijderen kan niet ongedaan worden. Op concept zetten verbergt het van de site.</span>
+            <span className="text-graphite">{tr("Verwijderen kan niet ongedaan worden. Op concept zetten verbergt het van de site.")}</span>
             <button type="button" onClick={remove} className="flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 font-semibold text-error hover:bg-[color-mix(in_srgb,var(--color-error-line)_8%,white)]">
               <Icon name="trash" size={15} />
-              Verwijderen
+              {tr("Verwijderen")}
             </button>
           </div>
         )}
@@ -169,18 +171,20 @@ export function ContentEditor({
 }
 
 function Label({ f, htmlFor }: { f: FieldDef; htmlFor?: string }) {
+  const { tr } = useTr();
   const required = "required" in f && f.required;
   return (
     <label htmlFor={htmlFor} className={cls.label}>
-      {f.label}
+      {tr(f.label)}
       {required && <span className="text-error"> *</span>}
     </label>
   );
 }
 
 function Hint({ f }: { f: FieldDef }) {
+  const { tr } = useTr();
   const hint = "hint" in f ? f.hint : undefined;
-  return hint ? <p className={cls.hint}>{hint}</p> : null;
+  return hint ? <p className={cls.hint}>{tr(hint)}</p> : null;
 }
 
 export function FieldInput({
@@ -198,6 +202,7 @@ export function FieldInput({
   media: Record<string, MediaLite>;
   addMedia: (rows: MediaLite[]) => void;
 }) {
+  const { tr } = useTr();
   const id = `in-${f.key}`;
   const [picker, setPicker] = useState(false);
 
@@ -214,7 +219,7 @@ export function FieldInput({
                 <span className="t-mono pointer-events-none absolute right-2.5 top-2.5 text-[10px] text-graphite">{lang}</span>
                 <Tag
                   id={`${id}-${lang}`}
-                  aria-label={`${f.label} (${lang === "nl" ? "Nederlands" : "Engels"})`}
+                  aria-label={`${tr(f.label)} (${lang === "nl" ? tr("Nederlands") : tr("Engels")})`}
                   value={v[lang] ?? ""}
                   onChange={(e) => onChange({ ...v, [lang]: e.target.value })}
                   rows={f.markdown ? 10 : f.multiline ? 3 : undefined}
@@ -224,7 +229,7 @@ export function FieldInput({
               </div>
             ))}
           </div>
-          {f.markdown && <p className={cls.hint}>Witregel = nieuwe alinea. ## Kop, - lijstje, **vet**, [link](https://…).</p>}
+          {f.markdown && <p className={cls.hint}>{tr("Witregel = nieuwe alinea. ## Kop, - lijstje, **vet**, [link](https://…).")}</p>}
           <Hint f={f} />
         </>
       );
@@ -245,7 +250,7 @@ export function FieldInput({
             <span className="pl-3 text-graphite">/</span>
             <input id={id} value={(value as string) ?? ""} onChange={(e) => onChange(slugify(e.target.value))} className="h-10 flex-1 rounded-[12px] bg-transparent px-1 text-[14px] outline-none" />
           </div>
-          <p className={cls.hint}>Alleen kleine letters, cijfers en streepjes. Wijzigen maakt oude links ongeldig.</p>
+          <p className={cls.hint}>{tr("Alleen kleine letters, cijfers en streepjes. Wijzigen maakt oude links ongeldig.")}</p>
         </>
       );
     case "number":
@@ -261,7 +266,7 @@ export function FieldInput({
         <label className="flex cursor-pointer items-start gap-3">
           <input type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-blue)]" />
           <span className="flex flex-col">
-            <span className={cls.label}>{f.label}</span>
+            <span className={cls.label}>{tr(f.label)}</span>
             <Hint f={f} />
           </span>
         </label>
@@ -274,7 +279,7 @@ export function FieldInput({
             {f.nullable && <option value="">—</option>}
             {f.options.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {tr(o.label)}
               </option>
             ))}
           </select>
@@ -286,7 +291,7 @@ export function FieldInput({
         <>
           <Label f={f} htmlFor={id} />
           <select id={id} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={`${cls.input} max-w-[360px]`}>
-            <option value="">{f.nullable ? "Algemeen (geen dienst)" : "Kies…"}</option>
+            <option value="">{f.nullable ? tr("Algemeen (geen dienst)") : tr("Kies…")}</option>
             {opts.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -301,7 +306,7 @@ export function FieldInput({
       const v = (value as string[]) ?? [];
       return (
         <fieldset className="flex flex-col gap-2">
-          <legend className={`${cls.label} mb-2`}>{f.label}</legend>
+          <legend className={`${cls.label} mb-2`}>{tr(f.label)}</legend>
           <div className="flex flex-wrap gap-1.5">
             {opts.map((o) => (
               <button key={o.value} type="button" aria-pressed={v.includes(o.value)} onClick={() => onChange(v.includes(o.value) ? v.filter((x) => x !== o.value) : [...v, o.value])} className="chip min-h-9 px-3.5 text-[14px]">
@@ -323,7 +328,7 @@ export function FieldInput({
                 <span className="t-mono pointer-events-none absolute right-2.5 top-2.5 text-[10px] text-graphite">{lang}</span>
                 <textarea
                   id={`${id}-${lang}`}
-                  aria-label={`${f.label} (${lang})`}
+                  aria-label={`${tr(f.label)} (${lang})`}
                   rows={5}
                   value={(v[lang] ?? []).join("\n")}
                   onChange={(e) => onChange({ ...v, [lang]: e.target.value.split("\n") })}
@@ -350,20 +355,20 @@ export function FieldInput({
       const v = (value as L[]) ?? [];
       return (
         <fieldset className="flex flex-col gap-2">
-          <legend className={`${cls.label} mb-1`}>{f.label}</legend>
+          <legend className={`${cls.label} mb-1`}>{tr(f.label)}</legend>
           <Hint f={f} />
           {v.map((row, i) => (
             <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_36px] gap-2">
-              <input aria-label={`Uitvoering ${i + 1} (nl)`} value={row.nl ?? ""} onChange={(e) => onChange(v.map((r, j) => (j === i ? { ...r, nl: e.target.value } : r)))} className={cls.input} placeholder="3,5 kW · 12.000 BTU" />
-              <input aria-label={`Uitvoering ${i + 1} (en)`} value={row.en ?? ""} onChange={(e) => onChange(v.map((r, j) => (j === i ? { ...r, en: e.target.value } : r)))} className={cls.input} placeholder="English" />
-              <button type="button" aria-label="Verwijderen" onClick={() => onChange(v.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-lg text-graphite hover:bg-paper hover:text-error">
+              <input aria-label={tr("Uitvoering {n} (nl)", { n: i + 1 })} value={row.nl ?? ""} onChange={(e) => onChange(v.map((r, j) => (j === i ? { ...r, nl: e.target.value } : r)))} className={cls.input} placeholder="3,5 kW · 12.000 BTU" />
+              <input aria-label={tr("Uitvoering {n} (en)", { n: i + 1 })} value={row.en ?? ""} onChange={(e) => onChange(v.map((r, j) => (j === i ? { ...r, en: e.target.value } : r)))} className={cls.input} placeholder="English" />
+              <button type="button" aria-label={tr("Verwijderen")} onClick={() => onChange(v.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-lg text-graphite hover:bg-paper hover:text-error">
                 <Icon name="close" size={16} />
               </button>
             </div>
           ))}
           <button type="button" onClick={() => onChange([...v, { nl: "", en: "" }])} className="flex h-9 items-center gap-1.5 self-start rounded-lg px-3 font-semibold text-blue hover:bg-sky">
             <Icon name="plus" size={15} />
-            Uitvoering toevoegen
+            {tr("Uitvoering toevoegen")}
           </button>
         </fieldset>
       );
@@ -373,34 +378,34 @@ export function FieldInput({
       const upd = (i: number, k: "title" | "text", lang: "nl" | "en", text: string) => onChange(v.map((s, j) => (j === i ? { ...s, [k]: { ...s[k], [lang]: text } } : s)));
       return (
         <fieldset className="flex flex-col gap-3">
-          <legend className={`${cls.label} mb-1`}>{f.label}</legend>
+          <legend className={`${cls.label} mb-1`}>{tr(f.label)}</legend>
           {v.map((s, i) => (
             <div key={i} className="flex flex-col gap-2 rounded-xl border border-line p-3">
               <div className="flex items-center justify-between">
-                <span className="t-mono text-graphite">Stap {i + 1}</span>
+                <span className="t-mono text-graphite">{tr("Stap {n}", { n: i + 1 })}</span>
                 <span className="flex gap-1">
-                  <button type="button" disabled={i === 0} aria-label="Omhoog" onClick={() => onChange(v.map((x, j) => (j === i - 1 ? v[i] : j === i ? v[i - 1] : x)))} className="grid size-8 place-items-center rounded-lg text-graphite hover:bg-paper disabled:opacity-30">
+                  <button type="button" disabled={i === 0} aria-label={tr("Omhoog")} onClick={() => onChange(v.map((x, j) => (j === i - 1 ? v[i] : j === i ? v[i - 1] : x)))} className="grid size-8 place-items-center rounded-lg text-graphite hover:bg-paper disabled:opacity-30">
                     <Icon name="chevronDown" size={14} className="rotate-180" />
                   </button>
-                  <button type="button" disabled={i === v.length - 1} aria-label="Omlaag" onClick={() => onChange(v.map((x, j) => (j === i + 1 ? v[i] : j === i ? v[i + 1] : x)))} className="grid size-8 place-items-center rounded-lg text-graphite hover:bg-paper disabled:opacity-30">
+                  <button type="button" disabled={i === v.length - 1} aria-label={tr("Omlaag")} onClick={() => onChange(v.map((x, j) => (j === i + 1 ? v[i] : j === i ? v[i + 1] : x)))} className="grid size-8 place-items-center rounded-lg text-graphite hover:bg-paper disabled:opacity-30">
                     <Icon name="chevronDown" size={14} />
                   </button>
-                  <button type="button" aria-label="Verwijderen" onClick={() => onChange(v.filter((_, j) => j !== i))} className="grid size-8 place-items-center rounded-lg text-graphite hover:bg-paper hover:text-error">
+                  <button type="button" aria-label={tr("Verwijderen")} onClick={() => onChange(v.filter((_, j) => j !== i))} className="grid size-8 place-items-center rounded-lg text-graphite hover:bg-paper hover:text-error">
                     <Icon name="close" size={14} />
                   </button>
                 </span>
               </div>
               <div className="grid gap-2 md:grid-cols-2">
-                <input aria-label={`Stap ${i + 1} titel (nl)`} value={s.title?.nl ?? ""} onChange={(e) => upd(i, "title", "nl", e.target.value)} placeholder="Titel" className={cls.input} />
-                <input aria-label={`Stap ${i + 1} titel (en)`} value={s.title?.en ?? ""} onChange={(e) => upd(i, "title", "en", e.target.value)} placeholder="Title (English)" className={cls.input} />
-                <textarea aria-label={`Stap ${i + 1} tekst (nl)`} rows={2} value={s.text?.nl ?? ""} onChange={(e) => upd(i, "text", "nl", e.target.value)} placeholder="Wat gebeurt er in deze stap?" className={cls.area} />
-                <textarea aria-label={`Stap ${i + 1} tekst (en)`} rows={2} value={s.text?.en ?? ""} onChange={(e) => upd(i, "text", "en", e.target.value)} placeholder="English" className={cls.area} />
+                <input aria-label={tr("Stap {n} titel (nl)", { n: i + 1 })} value={s.title?.nl ?? ""} onChange={(e) => upd(i, "title", "nl", e.target.value)} placeholder={tr("Titel")} className={cls.input} />
+                <input aria-label={tr("Stap {n} titel (en)", { n: i + 1 })} value={s.title?.en ?? ""} onChange={(e) => upd(i, "title", "en", e.target.value)} placeholder="Title (English)" className={cls.input} />
+                <textarea aria-label={tr("Stap {n} tekst (nl)", { n: i + 1 })} rows={2} value={s.text?.nl ?? ""} onChange={(e) => upd(i, "text", "nl", e.target.value)} placeholder={tr("Wat gebeurt er in deze stap?")} className={cls.area} />
+                <textarea aria-label={tr("Stap {n} tekst (en)", { n: i + 1 })} rows={2} value={s.text?.en ?? ""} onChange={(e) => upd(i, "text", "en", e.target.value)} placeholder="English" className={cls.area} />
               </div>
             </div>
           ))}
           <button type="button" onClick={() => onChange([...v, { title: { nl: "" }, text: { nl: "" } }])} className="flex h-9 items-center gap-1.5 self-start rounded-lg px-3 font-semibold text-blue hover:bg-sky">
             <Icon name="plus" size={15} />
-            Stap toevoegen
+            {tr("Stap toevoegen")}
           </button>
         </fieldset>
       );
@@ -416,11 +421,11 @@ export function FieldInput({
               {m && <span className="max-w-[360px] text-[13px] text-slate">{m.alt.nl}</span>}
               <span className="flex gap-2">
                 <button type="button" onClick={() => setPicker(true)} className="h-9 rounded-lg px-3 font-semibold shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] hover:bg-paper">
-                  {m ? "Andere foto" : "Foto kiezen"}
+                  {m ? tr("Andere foto") : tr("Foto kiezen")}
                 </button>
                 {m && (
                   <button type="button" onClick={() => onChange(null)} className="h-9 rounded-lg px-3 font-semibold text-graphite hover:bg-paper">
-                    Weghalen
+                    {tr("Weghalen")}
                   </button>
                 )}
               </span>
@@ -452,10 +457,10 @@ export function FieldInput({
                 <li key={mid} className="group relative">
                   <Thumb media={media[mid]} size={88} />
                   <span className="absolute inset-x-1 bottom-1 flex justify-between opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-                    <button type="button" aria-label="Naar links" disabled={i === 0} onClick={() => onChange(v.map((x, j) => (j === i - 1 ? v[i] : j === i ? v[i - 1] : x)))} className="grid size-6 place-items-center rounded bg-white/90 disabled:opacity-30">
+                    <button type="button" aria-label={tr("Naar links")} disabled={i === 0} onClick={() => onChange(v.map((x, j) => (j === i - 1 ? v[i] : j === i ? v[i - 1] : x)))} className="grid size-6 place-items-center rounded bg-white/90 disabled:opacity-30">
                       <Icon name="arrowLeft" size={12} />
                     </button>
-                    <button type="button" aria-label="Weghalen" onClick={() => onChange(v.filter((x) => x !== mid))} className="grid size-6 place-items-center rounded bg-white/90 text-error">
+                    <button type="button" aria-label={tr("Weghalen")} onClick={() => onChange(v.filter((x) => x !== mid))} className="grid size-6 place-items-center rounded bg-white/90 text-error">
                       <Icon name="close" size={12} />
                     </button>
                   </span>
@@ -463,7 +468,7 @@ export function FieldInput({
               ) : null,
             )}
             <li>
-              <button type="button" onClick={() => setPicker(true)} className="grid size-[88px] place-items-center rounded-lg border border-dashed border-line-strong text-graphite hover:border-ink hover:text-ink" aria-label="Foto's toevoegen">
+              <button type="button" onClick={() => setPicker(true)} className="grid size-[88px] place-items-center rounded-lg border border-dashed border-line-strong text-graphite hover:border-ink hover:text-ink" aria-label={tr("Foto's toevoegen")}>
                 <Icon name="plus" size={20} />
               </button>
             </li>

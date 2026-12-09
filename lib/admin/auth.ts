@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Enums } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { getTr } from "./lang";
 
 export type Role = Enums<"app_role">;
 const RANK: Record<Role, number> = { editor: 1, admin: 2, owner: 3 };
@@ -35,7 +36,7 @@ export async function requirePage(min: Role) {
 /** For server actions: throw unless the user has `min`. RLS enforces the same rules again in the database. */
 export async function requireAction(min: Role) {
   const user = await getAdminUser();
-  if (!hasRole(user, min)) throw new Error("Geen toegang");
+  if (!hasRole(user, min)) throw new Error((await getTr()).tr("Geen toegang"));
   return { user: user!, db: await createClient() };
 }
 

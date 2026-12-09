@@ -5,6 +5,8 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { addLeadEvent, assignLead, setLeadStatus } from "@/lib/admin/actions";
 import { initials, PROPERTY_LABEL, relativeTime, STATUS_CLASS, STATUS_LABEL, TIMING_LABEL, TOPIC_LABEL, type LeadRow, type LeadStatus } from "@/lib/admin/leads";
 import { createClient } from "@/lib/supabase/browser";
+import { useTr } from "./Lang";
+import type { Tr } from "@/lib/admin/i18n";
 import { toast } from "./Toast";
 
 type Event = { id: number; type: string; body: string | null; from_status: string | null; to_status: string | null; actor: string | null; created_at: string };
@@ -13,20 +15,22 @@ export type Staff = { id: string; name: string };
 const PIPELINE: LeadStatus[] = ["new", "in_progress", "quote_sent", "won"];
 
 export function StatusPill({ status }: { status: LeadStatus }) {
+  const { tr } = useTr();
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold ${STATUS_CLASS[status]}`}>
       <i className="size-1.5 rounded-full bg-current" />
-      {STATUS_LABEL[status]}
+      {tr(STATUS_LABEL[status])}
     </span>
   );
 }
 
 /** Everything about one request: contact actions, pipeline, answers, timeline, notes. */
 export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: Staff[]; onChange?: (patch: Partial<LeadRow>) => void }) {
+  const { tr, locale } = useTr();
   const [events, setEvents] = useState<Event[]>([]);
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
-  const staffName = (id: string | null) => staff.find((s) => s.id === id)?.name ?? "Onbekend";
+  const staffName = (id: string | null) => staff.find((s) => s.id === id)?.name ?? tr("Onbekend");
 
   const loadEvents = useCallback(async () => {
     const { data } = await createClient().from("lead_events").select("id, type, body, from_status, to_status, actor, created_at").eq("lead_id", lead.id).order("created_at", { ascending: false });
@@ -57,7 +61,7 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
         toast(res.error, "error");
         return;
       }
-      toast(`Status: ${STATUS_LABEL[status]}`);
+      toast(tr("Status: {status}", { status: tr(STATUS_LABEL[status]) }));
       loadEvents();
     });
   };
@@ -78,35 +82,36 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
       if (!res.ok) return toast(res.error, "error");
       if (type === "note") {
         setNote("");
-        toast("Notitie opgeslagen");
+        toast(tr("Notitie opgeslagen"));
       }
       loadEvents();
     });
 
   const variant = lead.answers?.variant;
   const address = [lead.postcode, lead.house_number].filter(Boolean).join(" ");
-  const services = (lead.services?.length ? lead.services : lead.service_slug ? [lead.service_slug] : []).map((s) => TOPIC_LABEL[s] ?? s).join(", ");
+  const label = (map: Record<string, string>, v: string) => (map[v] ? tr(map[v]) : v);
+  const services = (lead.services?.length ? lead.services : lead.service_slug ? [lead.service_slug] : []).map((s) => label(TOPIC_LABEL, s)).join(", ");
   const phoneDigits = (lead.phone ?? "").replace(/[^\d+]/g, "");
   const wa = phoneDigits.replace(/^\+/, "").replace(/^0/, "31");
 
   const asText = [
     `${lead.ref} · ${lead.name}`,
-    services && `Diensten: ${services}`,
-    lead.product_slug && `Product: ${lead.product_slug}${variant ? ` (${variant})` : ""}`,
-    lead.property_type && `Type pand: ${PROPERTY_LABEL[lead.property_type] ?? lead.property_type}`,
-    address && `Adres: ${address}`,
-    lead.timing && `Start: ${TIMING_LABEL[lead.timing] ?? lead.timing}`,
-    lead.phone && `Telefoon: ${lead.phone}`,
-    `E-mail: ${lead.email}`,
+    services && `${tr("Diensten")}: ${services}`,
+    lead.product_slug && `${tr("Product")}: ${lead.product_slug}${variant ? ` (${variant})` : ""}`,
+    lead.property_type && `${tr("Type pand")}: ${label(PROPERTY_LABEL, lead.property_type)}`,
+    address && `${tr("Adres")}: ${address}`,
+    lead.timing && `${tr("Start")}: ${label(TIMING_LABEL, lead.timing)}`,
+    lead.phone && `${tr("Telefoon")}: ${lead.phone}`,
+    `${tr("E-mail")}: ${lead.email}`,
     lead.message && `\n${lead.message}`,
   ]
     .filter(Boolean)
     .join("\n");
 
   const quick: { icon: IconName; label: string; href: string; type: "call" | "whatsapp" | "email"; disabled?: boolean }[] = [
-    { icon: "phone", label: "Bellen", href: `tel:${phoneDigits}`, type: "call", disabled: !phoneDigits },
+    { icon: "phone", label: tr("Bellen"), href: `tel:${phoneDigits}`, type: "call", disabled: !phoneDigits },
     { icon: "whatsapp", label: "WhatsApp", href: `https://wa.me/${wa}?text=${encodeURIComponent(`Goedendag ${lead.name}, u vroeg een offerte aan bij MMC Techniek (${lead.ref}). `)}`, type: "whatsapp", disabled: !phoneDigits },
-    { icon: "mail", label: "Mail", href: `mailto:${lead.email}?subject=${encodeURIComponent(`Uw aanvraag ${lead.ref}`)}`, type: "email" },
+    { icon: "mail", label: tr("Mail"), href: `mailto:${lead.email}?subject=${encodeURIComponent(`Uw aanvraag ${lead.ref}`)}`, type: "email" },
   ];
 
   const step = lead.status === "lost" ? -1 : PIPELINE.indexOf(lead.status);
@@ -119,7 +124,7 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
             <span className="t-mono text-graphite">{lead.ref}</span>
             <h2 className="truncate text-[20px] font-bold">{lead.name}</h2>
             <span className="text-graphite">
-              {lead.kind === "contact" ? "Contactbericht" : "Offerteaanvraag"} · {relativeTime(lead.created_at)}
+              {lead.kind === "contact" ? tr("Contactbericht") : tr("Offerteaanvraag")} · {relativeTime(lead.created_at, tr, locale)}
             </span>
           </div>
           <StatusPill status={lead.status} />
@@ -145,9 +150,9 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
       {/* Pipeline */}
       <div className="flex flex-col gap-3 border-b border-line p-5 sm:px-6">
         <div className="flex items-center justify-between">
-          <span className="t-mono text-graphite">Voortgang</span>
+          <span className="t-mono text-graphite">{tr("Voortgang")}</span>
           <button type="button" onClick={() => changeStatus(lead.status === "lost" ? "in_progress" : "lost")} className="text-[13px] font-semibold text-graphite hover:text-ink">
-            {lead.status === "lost" ? "Heropenen" : "Markeer als verloren"}
+            {lead.status === "lost" ? tr("Heropenen") : tr("Markeer als verloren")}
           </button>
         </div>
         <ol className="relative grid grid-cols-4">
@@ -172,16 +177,16 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
                   >
                     {done && <Icon name="check" size={13} strokeWidth={3} />}
                   </span>
-                  {STATUS_LABEL[s]}
+                  {tr(STATUS_LABEL[s])}
                 </button>
               </li>
             );
           })}
         </ol>
         <label className="flex items-center gap-3 pt-1">
-          <span className="t-mono w-28 text-graphite">Toegewezen</span>
+          <span className="t-mono w-28 text-graphite">{tr("Toegewezen")}</span>
           <select className="input h-10 flex-1 text-[14px]" value={lead.assignee ?? ""} onChange={(e) => assign(e.target.value)}>
-            <option value="">Niemand</option>
+            <option value="">{tr("Niemand")}</option>
             {staff.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -194,30 +199,30 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
       {/* Answers */}
       <div className="flex flex-col gap-3 border-b border-line p-5 sm:px-6">
         <div className="flex items-center justify-between">
-          <span className="t-mono text-graphite">Aanvraag</span>
+          <span className="t-mono text-graphite">{tr("Aanvraag")}</span>
           <button
             type="button"
             className="flex items-center gap-1.5 text-[13px] font-semibold text-blue hover:text-blue-deep"
             onClick={async () => {
               await navigator.clipboard.writeText(asText);
-              toast("Gekopieerd");
+              toast(tr("Gekopieerd"));
             }}
           >
             <Icon name="copy" size={14} />
-            Kopieer als tekst
+            {tr("Kopieer als tekst")}
           </button>
         </div>
         <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2">
           {[
-            ["Diensten", services],
-            ["Product", lead.product_slug ? `${lead.product_slug}${variant ? ` · ${variant}` : ""}` : lead.product_name],
-            ["Type pand", lead.property_type && (PROPERTY_LABEL[lead.property_type] ?? lead.property_type)],
-            ["Adres", address],
-            ["Start", lead.timing && (TIMING_LABEL[lead.timing] ?? lead.timing)],
-            ["Telefoon", lead.phone],
-            ["E-mail", lead.email],
-            ["Taal", lead.locale === "en" ? "Engels" : "Nederlands"],
-            ["Bron", lead.source_page],
+            [tr("Diensten"), services],
+            [tr("Product"), lead.product_slug ? `${lead.product_slug}${variant ? ` · ${variant}` : ""}` : lead.product_name],
+            [tr("Type pand"), lead.property_type && label(PROPERTY_LABEL, lead.property_type)],
+            [tr("Adres"), address],
+            [tr("Start"), lead.timing && label(TIMING_LABEL, lead.timing)],
+            [tr("Telefoon"), lead.phone],
+            [tr("E-mail"), lead.email],
+            [tr("Taal"), lead.locale === "en" ? tr("Engels") : tr("Nederlands")],
+            [tr("Bron"), lead.source_page],
           ]
             .filter(([, v]) => v)
             .map(([k, v]) => (
@@ -233,53 +238,54 @@ export function LeadDetail({ lead, staff, onChange }: { lead: LeadRow; staff: St
       {/* Notes + timeline */}
       <div className="flex flex-col gap-3 p-5 sm:px-6">
         <label htmlFor={`note-${lead.id}`} className="t-mono text-graphite">
-          Interne notitie
+          {tr("Interne notitie")}
         </label>
-        <textarea id={`note-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Bijv. dak op het zuiden, meterkast 1-fase…" className="input min-h-0 text-[14px]" />
+        <textarea id={`note-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder={tr("Bijv. dak op het zuiden, meterkast 1-fase…")} className="input min-h-0 text-[14px]" />
         <button type="button" disabled={pending || !note.trim()} onClick={() => log("note", note)} className="btn btn-primary btn-sm btn-plain self-start">
-          Notitie opslaan
+          {tr("Notitie opslaan")}
         </button>
 
-        <span className="t-mono pt-3 text-graphite">Tijdlijn</span>
+        <span className="t-mono pt-3 text-graphite">{tr("Tijdlijn")}</span>
         <ol className="flex flex-col gap-3">
           {events.map((e) => (
             <li key={e.id} className="flex gap-2.5">
               <span className={`mt-1.5 size-2 flex-none rounded-full ${e.type === "created" ? "bg-blue" : e.type === "note" ? "bg-sun" : "bg-line-strong"}`} />
               <span className="flex min-w-0 flex-col">
-                <span className="font-medium">{describe(e, staffName)}</span>
+                <span className="font-medium">{describe(e, staffName, tr)}</span>
                 {e.type === "note" && e.body && <span className="whitespace-pre-line text-slate">{e.body}</span>}
                 <span className="text-[12px] text-graphite">
-                  {relativeTime(e.created_at)}
+                  {relativeTime(e.created_at, tr, locale)}
                   {e.actor ? ` · ${staffName(e.actor)}` : ""}
                 </span>
               </span>
             </li>
           ))}
-          {events.length === 0 && <li className="text-graphite">Nog geen activiteit.</li>}
+          {events.length === 0 && <li className="text-graphite">{tr("Nog geen activiteit.")}</li>}
         </ol>
       </div>
     </div>
   );
 }
 
-function describe(e: Event, staffName: (id: string | null) => string) {
+function describe(e: Event, staffName: (id: string | null) => string, tr: Tr) {
+  const status = (s: string | null) => (s && STATUS_LABEL[s as LeadStatus] ? tr(STATUS_LABEL[s as LeadStatus]) : s);
   switch (e.type) {
     case "created":
-      return `Aanvraag ontvangen${e.body ? ` (${e.body.toLowerCase()})` : ""}`;
+      return tr("Aanvraag ontvangen") + (e.body ? ` (${e.body.toLowerCase()})` : "");
     case "status":
-      return `Status: ${STATUS_LABEL[e.from_status as LeadStatus] ?? e.from_status} → ${STATUS_LABEL[e.to_status as LeadStatus] ?? e.to_status}`;
+      return `${tr("Status: {status}", { status: `${status(e.from_status)} → ${status(e.to_status)}` })}`;
     case "assign":
-      return e.body ? `Toegewezen aan ${staffName(e.body)}` : "Toewijzing verwijderd";
+      return e.body ? tr("Toegewezen aan {name}", { name: staffName(e.body) }) : tr("Toewijzing verwijderd");
     case "note":
-      return "Notitie";
+      return tr("Notitie");
     case "call":
-      return "Gebeld";
+      return tr("Gebeld");
     case "whatsapp":
-      return "WhatsApp-bericht";
+      return tr("WhatsApp-bericht");
     case "email":
-      return "Gemaild";
+      return tr("Gemaild");
     case "notify":
-      return e.body ?? "Melding verstuurd";
+      return e.body ?? tr("Melding verstuurd");
     default:
       return e.type;
   }

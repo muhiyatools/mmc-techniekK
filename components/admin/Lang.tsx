@@ -16,8 +16,12 @@ export function LangProvider({ lang, children }: { lang: Lang; children: React.R
 /** `const { tr, lang, locale } = useTr()` in any admin client component. */
 export const useTr = () => useContext(LangContext);
 
+const writeLangCookie = (lang: Lang) => {
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/admin; max-age=31536000; samesite=lax`;
+};
+
 /** Compact NL / EN switch: sets the cookie, then re-renders the page on the server without a reload. */
-export function LangSwitch({ className = "" }: { className?: string }) {
+export function LangSwitch({ className = "", tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   const { lang, tr } = useTr();
   const router = useRouter();
   const [, start] = useTransition();
@@ -27,12 +31,12 @@ export function LangSwitch({ className = "" }: { className?: string }) {
   const pick = (next: Lang) => {
     if (next === current) return;
     setChoice(next);
-    document.cookie = `${LANG_COOKIE}=${next}; path=/admin; max-age=31536000; samesite=lax`;
+    writeLangCookie(next);
     start(() => router.refresh());
   };
 
   return (
-    <div role="group" aria-label={tr("Taal")} className={`inline-flex items-center rounded-lg bg-white/10 p-0.5 ${className}`}>
+    <div role="group" aria-label={tr("Taal")} className={`inline-flex items-center rounded-lg p-0.5 ${tone === "dark" ? "bg-white/10" : "bg-paper"} ${className}`}>
       {(["nl", "en"] as const).map((l) => (
         <button
           key={l}
@@ -41,7 +45,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
           aria-pressed={current === l}
           aria-label={l === "nl" ? "Nederlands" : "English"}
           onClick={() => pick(l)}
-          className="t-mono h-7 min-w-9 rounded-md px-2 text-[11px] font-bold uppercase text-admin-muted transition-colors hover:text-white aria-pressed:bg-white aria-pressed:text-ink"
+          className={`t-mono h-7 min-w-9 rounded-md px-2 text-[11px] font-bold uppercase transition-colors ${tone === "dark" ? "text-admin-muted hover:text-white aria-pressed:bg-white aria-pressed:text-ink" : "text-graphite hover:text-ink aria-pressed:bg-ink aria-pressed:text-white"}`}
         >
           {l}
         </button>

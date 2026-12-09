@@ -2,9 +2,10 @@ import type { MediaLite } from "@/components/admin/ContentEditor";
 import { SectionsEditor, type SectionDef } from "@/components/admin/SectionsEditor";
 import { AdminHeader } from "@/components/admin/Shell";
 import { requirePage } from "@/lib/admin/auth";
+import { adminTitle, getTr } from "@/lib/admin/lang";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Homepage" };
+export const generateMetadata = () => adminTitle("Homepage");
 
 const SECTIONS: SectionDef[] = [
   {
@@ -37,6 +38,7 @@ const SECTIONS: SectionDef[] = [
 
 export default async function HomepageAdmin() {
   await requirePage("editor");
+  const { tr } = await getTr();
   const db = await createClient();
   const { data } = await db.from("home_sections").select("key, content");
   const initial = Object.fromEntries((data ?? []).map((r) => [r.key, r.content as Record<string, unknown>]));
@@ -48,7 +50,7 @@ export default async function HomepageAdmin() {
   }
   return (
     <>
-      <AdminHeader crumbs={[{ label: "Website" }, { label: "Homepage" }]} title="Homepage" description="Teksten en foto's van de homepage. Diensten, aanbod en reviews beheert u in hun eigen onderdeel." />
+      <AdminHeader crumbs={[{ label: tr("Website") }, { label: tr("Homepage") }]} title={tr("Homepage")} description={tr("Teksten en foto's van de homepage. Diensten, aanbod en reviews beheert u in hun eigen onderdeel.")} />
       <SectionsEditor target="home" sections={SECTIONS} initial={initial} media={media} />
     </>
   );

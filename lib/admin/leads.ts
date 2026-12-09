@@ -1,3 +1,5 @@
+import type { Tr } from "./i18n";
+
 export const LEAD_STATUSES = ["new", "in_progress", "quote_sent", "won", "lost"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
@@ -70,20 +72,20 @@ export type LeadRow = {
 export const LEAD_COLUMNS =
   "id, ref, kind, status, name, email, phone, postcode, house_number, property_type, timing, services, service_slug, product_slug, product_name, message, answers, source_page, utm, locale, assignee, created_at, last_activity_at";
 
-/** "12 min geleden", "Gisteren 16:40", "3 okt" */
-export function relativeTime(iso: string, now = Date.now()) {
+/** "12 min geleden", "Gisteren 16:40", "3 okt" (English: "12 min ago", "Yesterday 16:40", "3 Oct") */
+export function relativeTime(iso: string, tr: Tr, locale: string, now = Date.now()) {
   const d = new Date(iso);
   const s = Math.round((now - d.getTime()) / 1000);
-  if (s < 60) return "Zojuist";
-  if (s < 3600) return `${Math.round(s / 60)} min geleden`;
-  if (s < 6 * 3600) return `${Math.round(s / 3600)} uur geleden`;
-  const time = d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
-  const today = new Date(now).toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" });
-  const yesterday = new Date(now - 86400000).toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" });
-  const day = d.toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" });
-  if (day === today) return `Vandaag ${time}`;
-  if (day === yesterday) return `Gisteren ${time}`;
-  return d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", timeZone: "Europe/Amsterdam" });
+  if (s < 60) return tr("Zojuist");
+  if (s < 3600) return tr("{n} min geleden", { n: Math.round(s / 60) });
+  if (s < 6 * 3600) return tr("{n} uur geleden", { n: Math.round(s / 3600) });
+  const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
+  const today = new Date(now).toLocaleDateString(locale, { timeZone: "Europe/Amsterdam" });
+  const yesterday = new Date(now - 86400000).toLocaleDateString(locale, { timeZone: "Europe/Amsterdam" });
+  const day = d.toLocaleDateString(locale, { timeZone: "Europe/Amsterdam" });
+  if (day === today) return tr("Vandaag {time}", { time });
+  if (day === yesterday) return tr("Gisteren {time}", { time });
+  return d.toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "Europe/Amsterdam" });
 }
 
 export function initials(name: string) {

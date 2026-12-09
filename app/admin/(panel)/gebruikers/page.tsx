@@ -1,13 +1,15 @@
 import { UsersManager, type UserRow } from "@/components/admin/UsersManager";
 import { AdminHeader } from "@/components/admin/Shell";
 import { requirePage } from "@/lib/admin/auth";
+import { adminTitle, getTr } from "@/lib/admin/lang";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Gebruikers" };
+export const generateMetadata = () => adminTitle("Gebruikers");
 
 export default async function UsersAdmin() {
   const me = await requirePage("owner");
+  const { tr } = await getTr();
   const db = await createClient();
   const { data: profiles } = await db.from("profiles").select("id, email, full_name, role, active, created_at").order("created_at");
 
@@ -31,7 +33,7 @@ export default async function UsersAdmin() {
 
   return (
     <>
-      <AdminHeader crumbs={[{ label: "Beheer" }, { label: "Gebruikers & rollen" }]} title="Gebruikers & rollen" description="Nodig collega's uit en bepaal wat ze mogen. Alleen eigenaren zien deze pagina." />
+      <AdminHeader crumbs={[{ label: tr("Beheer") }, { label: tr("Gebruikers & rollen") }]} title={tr("Gebruikers & rollen")} description={tr("Nodig collega's uit en bepaal wat ze mogen. Alleen eigenaren zien deze pagina.")} />
       <UsersManager users={rows} meId={me.id} />
     </>
   );

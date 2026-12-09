@@ -22,7 +22,8 @@ Captions, meta, counts and breadcrumbs are plain `text-[13px] text-graphite`. Fr
 
 ## Colour
 Everything is derived from the logo blue `#41a7f2` (hue ~205). No other blue hue is used.
-- `signal` #41a7f2: the EXACT logo blue. Primary buttons, dots, active and selected states, focus fills, mobile menu button. Hover `signal-hover` #3892d4. Text on it is `ink`, never white (white on logo blue is 2.6:1).
+- `action` #1f78c1 (hover `action-hover` #17639f): the ONE fill colour for buttons and interactive icons. White text and icons on it (4.7:1). Primary buttons, icon buttons on hover, selected chips, filter dots, gallery arrows, service card icons on hover. On dark bands, buttons turn white with an action knob.
+- `signal` #41a7f2: the EXACT logo blue. Accents only: lines, dots, progress, focus rings, slider fill. Never a button fill with text on it.
 - `blue` #2d76ac / `blue-deep` #1e527a: the logo blue deepened, only for text-size blue on light backgrounds (links, accent headline line), where the logo blue itself would be unreadable.
 - Tints of the logo blue for surfaces: `base` #f8fbfd page, `paper` #f0f7fd alternate sections, `sky` #e8f4fd selection/halo, `mist` #e1f1fd soft panels (quote, CTA, business card, process lines via `mist-deep` #c4e2fb), `signal-soft` #8dcaf7 rings.
 - Neutrals are blue-tinted: `ink` #0c253a headings + footer + mobile menu, `slate` #455a6c body, `graphite` #647a8d meta, `line` #e2ecf4, `line-strong` #cbdbe8.
@@ -37,7 +38,8 @@ Everything is derived from the logo blue `#41a7f2` (hue ~205). No other blue hue
 Cards 22-28px radius. `--radius-organic: 32px 120px 32px 32px` (`.organic`) for hero images and one feature image per page.
 
 ## Components
-- `.btn-primary` is navy on light (pill with a 36px knob); `.btn-white`, `.btn-on-dark`, `.btn-secondary` as variants.
+- `.btn-primary`: action blue pill, white label, white knob with action arrow. `.btn-secondary`: white with mist ring, knob fills action on hover. `.btn-white` / `.btn-on-dark` (same look): white pill on dark bands. `.icon-btn`: white circle, action icon, fills action on hover.
+- Inner-page hero bands fade out below their section (no hard edge). Catalog: full-width search above everything, frameless filter column (no sticky, no inner scroll), category rows with icon dots.
 - `.chip` single-select pill (selected = mist). `.pill-chip` static outlined tag.
 - `.panel-mist` soft accent panel.
 - `PageIntro` takes `media` for the image-beside-text hero (two columns from 1024px), `compact` for list pages.

@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { useTr } from "./Lang";
 
-export function SignOutButton({ className = "", children = "Uitloggen" }: { className?: string; children?: React.ReactNode }) {
+export function SignOutButton({ className = "", children }: { className?: string; children?: React.ReactNode }) {
   const router = useRouter();
+  const { tr } = useTr();
   return (
     <button
       type="button"
@@ -15,7 +17,7 @@ export function SignOutButton({ className = "", children = "Uitloggen" }: { clas
         router.refresh();
       }}
     >
-      {children}
+      {children ?? tr("Uitloggen")}
     </button>
   );
 }

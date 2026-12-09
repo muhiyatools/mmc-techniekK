@@ -3,10 +3,11 @@ import { ContentEditor, type MediaLite, type Option } from "@/components/admin/C
 import { AdminHeader } from "@/components/admin/Shell";
 import { requirePage } from "@/lib/admin/auth";
 import { CONTENT_TYPES, isContentKey } from "@/lib/admin/content-types";
+import { adminTitle, getTr } from "@/lib/admin/lang";
 import { t } from "@/lib/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Bewerken" };
+export const generateMetadata = () => adminTitle("Bewerken");
 
 /** Defaults for a new row: draft, Dutch empty. */
 function blank(fields: (typeof CONTENT_TYPES)[string]["fields"]) {
@@ -21,6 +22,7 @@ function blank(fields: (typeof CONTENT_TYPES)[string]["fields"]) {
 
 export default async function EditPage({ params }: PageProps<"/admin/inhoud/[type]/[id]">) {
   await requirePage("editor");
+  const { tr } = await getTr();
   const { type: key, id } = await params;
   if (!isContentKey(key)) notFound();
   const type = CONTENT_TYPES[key];
@@ -72,15 +74,16 @@ export default async function EditPage({ params }: PageProps<"/admin/inhoud/[typ
   }
 
   const titleValue = row[type.titleKey];
-  const title = isNew ? `Nieuw ${type.singular}` : (typeof titleValue === "object" ? (t(titleValue, "nl") as string) : String(titleValue ?? "")) || type.singular;
+  const singular = tr(type.singular);
+  const title = isNew ? tr("Nieuw {singular}", { singular }) : (typeof titleValue === "object" ? (t(titleValue, "nl") as string) : String(titleValue ?? "")) || singular;
 
   return (
     <>
-      <AdminHeader crumbs={[{ label: type.label, href: `/admin/inhoud/${key}` }, { label: isNew ? "Nieuw" : title }]} title={title} />
+      <AdminHeader crumbs={[{ label: tr(type.label), href: `/admin/inhoud/${key}` }, { label: isNew ? tr("Nieuw") : title }]} title={title} />
       <ContentEditor
         typeKey={key}
-        typeLabel={type.label}
-        singular={type.singular}
+        typeLabel={tr(type.label)}
+        singular={singular}
         id={isNew ? null : id}
         fields={type.fields}
         initial={row}

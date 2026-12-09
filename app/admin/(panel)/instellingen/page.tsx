@@ -1,9 +1,10 @@
 import { SectionsEditor, type SectionDef } from "@/components/admin/SectionsEditor";
 import { AdminHeader } from "@/components/admin/Shell";
 import { requirePage } from "@/lib/admin/auth";
+import { adminTitle, getTr } from "@/lib/admin/lang";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Instellingen" };
+export const generateMetadata = () => adminTitle("Instellingen");
 
 const SECTIONS: SectionDef[] = [
   {
@@ -59,12 +60,13 @@ const SECTIONS: SectionDef[] = [
 
 export default async function SettingsAdmin() {
   await requirePage("admin");
+  const { tr } = await getTr();
   const db = await createClient();
   const { data } = await db.from("site_settings").select("key, value");
   const initial = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
   return (
     <>
-      <AdminHeader crumbs={[{ label: "Beheer" }, { label: "Instellingen" }]} title="Instellingen" description="Bedrijfs- en contactgegevens die op de hele website staan. Elke kaart bewaart u apart." />
+      <AdminHeader crumbs={[{ label: tr("Beheer") }, { label: tr("Instellingen") }]} title={tr("Instellingen")} description={tr("Bedrijfs- en contactgegevens die op de hele website staan. Elke kaart bewaart u apart.")} />
       <SectionsEditor target="settings" sections={SECTIONS} initial={initial} media={{}} />
     </>
   );
