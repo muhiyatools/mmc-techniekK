@@ -27,6 +27,9 @@ Everything is derived from the logo blue `#41a7f2` (hue ~205). No other blue hue
 - Tints of the logo blue for surfaces: `base` #f8fbfd page, `paper` #f0f7fd alternate sections, `sky` #e8f4fd selection/halo, `mist` #e1f1fd soft panels (quote, CTA, business card, process lines via `mist-deep` #c4e2fb), `signal-soft` #8dcaf7 rings.
 - Neutrals are blue-tinted: `ink` #0c253a headings + footer + mobile menu, `slate` #455a6c body, `graphite` #647a8d meta, `line` #e2ecf4, `line-strong` #cbdbe8.
 - Dark navy is reserved for the footer and mobile menu. Process / how-it-works sections are light.
+- `tide` #b3dbfa: stronger tint for active nav pills, step rings, swipe dots. `ink-2` #123552: base under photo cards.
+- Gradients (`:root`): `--grad-signal` (header accent line), `--grad-wash` (`.site-wash`, top of every page), `--grad-band` (`.band-sky` full-bleed feature sections, with a faded dot grid), `--grad-scrim` (photo card text scrim).
+- Shadows: `--shadow-glow` (logo-blue glow on primary buttons and the advice tile), `--shadow-card` / `--shadow-card-hover` for photo cards.
 
 ## Shape
 Cards 22-28px radius. `--radius-organic: 32px 120px 32px 32px` (`.organic`) for hero images and one feature image per page.
@@ -37,12 +40,16 @@ Cards 22-28px radius. `--radius-organic: 32px 120px 32px 32px` (`.organic`) for 
 - `.panel-mist` soft accent panel.
 - `PageIntro` takes `media` for the image-beside-text hero (two columns from 1024px), `compact` for list pages.
 - Product cards: white card, soft paper image area with contained photo, lift + image zoom on hover.
+- `ServiceCards` (home): 4:5 photo cards (`.svc-card`) with icon chip, arrow, accent bar, kicker, title, summary; closing `.svc-cta` advice tile in logo blue. Desaturated photo comes to full colour on hover (hover devices only). Services without a photo get `.svc-noimg`, a blue tile with the icon as watermark. Swipe row with dots below 640px (`SnapRow`), 2 columns to 1023px, 4 from 1024px.
+- Header: transparent over the page wash at the top, white glass once scrolled, 3px animated logo-blue line on top, `.nav-pill` links (mist pill when hovered or active).
 
 ## Motion
 Subtle and reduced-motion safe (one block at the bottom of `globals.css`).
 - `[data-reveal]`: 16px rise, 600ms, stagger with `--i`.
 - Hero H1: mask-line rise. Hero image: `.hero-media` scale-in 1.04 to 1 over 900ms.
 - Cards lift 2px with a soft shadow; buttons nudge the knob.
+- `.aurora`: three slow-drifting blurred logo-blue blobs behind the hero and in the quote panel.
+- Primary button: light sweep + blue glow on hover. Process line draws in on reveal, step dots pop in sequence.
 - No scroll-driven parallax.
 
 ## Layout

@@ -4,6 +4,7 @@ import { ReviewQuote, Stars, TrustStrip } from "@/components/site/Blocks";
 import { InstagramProfile } from "@/components/site/InstagramProfile";
 import { whatsappHref } from "@/components/site/nav";
 import { QuoteStart } from "@/components/site/QuoteStart";
+import { ServiceCards } from "@/components/site/ServiceCards";
 import { Accordion } from "@/components/ui/Accordion";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -55,7 +56,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   return (
     <>
       {/* HERO */}
-      <section className="relative pb-14 pt-8 sm:pb-20 sm:pt-12 lg:pt-16" aria-labelledby="hero-title">
+      <section className="relative isolate pb-14 pt-8 sm:pb-20 sm:pt-12 lg:pt-16" aria-labelledby="hero-title">
+        <div className="aurora" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
         <div className="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 xl:gap-20">
           <div className="flex flex-col gap-6 sm:gap-7">
             <p className="t-eyebrow" data-reveal>
@@ -115,7 +121,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* TRUST + BRANDS */}
-      <section className="pb-2 sm:pb-6" aria-label={d.trust.certified}>
+      <section className="pb-[var(--section)]" aria-label={d.trust.certified}>
         <div className="wrap flex flex-col gap-9">
           <TrustStrip lang={lang} settings={settings} />
           <BrandGrid
@@ -132,6 +138,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           />
         </div>
       </section>
+
+      {/* SERVICES */}
+      <ServiceCards lang={lang} services={services} links={Object.fromEntries(nav.services.map((s) => [s.slug, s.href]))} />
 
       {/* AUDIENCE */}
       <section id="zakelijk" className="section-y" aria-labelledby="audience-title">
@@ -169,24 +178,25 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* INSTAGRAM (replaces the old project showroom) */}
-      <InstagramProfile lang={lang} settings={settings} tone="paper" />
+      <InstagramProfile lang={lang} settings={settings} />
 
       {/* PROCESS */}
-      <section className="section-y" aria-labelledby="process-title">
+      <section className="band-sky section-y" aria-labelledby="process-title">
         <div className="wrap flex flex-col gap-12 sm:gap-16">
           <h2 id="process-title" className="t-h2 max-w-[820px]" data-reveal>
             {t(home.process.title, lang)}
           </h2>
           <ol className="process relative grid gap-8 pl-16 sm:grid-cols-2 sm:pl-0 lg:grid-cols-4" data-reveal>
-            <span aria-hidden="true" className="process-line absolute bottom-8 left-[21px] top-2 w-[1.5px] bg-mist-deep sm:hidden lg:bottom-auto lg:left-0 lg:right-0 lg:top-[24px] lg:block lg:h-[1.5px] lg:w-auto" />
+            <span aria-hidden="true" className="process-line absolute bottom-8 left-[21px] top-2 w-[2px] bg-[linear-gradient(180deg,var(--color-signal),var(--color-tide))] lg:bg-[linear-gradient(90deg,var(--color-signal),var(--color-tide))] sm:hidden lg:bottom-auto lg:left-0 lg:right-0 lg:top-[24px] lg:block lg:h-[2px] lg:w-auto" />
             {home.process.steps.map((step, i) => {
               const last = i === home.process.steps.length - 1;
               return (
                 <li key={i} className="relative flex flex-col gap-3 sm:gap-4">
                   <span
                     aria-hidden="true"
-                    className={`absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-12 ${
-                      last ? "bg-signal text-ink" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]"
+                    style={{ "--i": i } as React.CSSProperties}
+                    className={`step-dot absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-12 ${
+                      last ? "bg-signal text-ink shadow-[var(--shadow-glow)]" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-tide)]"
                     }`}
                   >
                     {last ? <Icon name="loop" size={22} /> : <span>{i + 1}</span>}
@@ -230,7 +240,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* QUOTE */}
       <section id="offerte" className="pb-[var(--section)]" aria-labelledby="quote-title">
         <div className="wrap">
-          <div className="panel-mist relative grid gap-10 overflow-hidden rounded-[24px] px-5 py-8 sm:rounded-[var(--radius-panel)] sm:p-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)] xl:gap-14 xl:p-[64px] 3xl:grid-cols-[minmax(0,1fr)_minmax(0,640px)]">
+          <div className="panel-mist relative isolate grid gap-10 overflow-hidden rounded-[24px] px-5 py-8 sm:rounded-[var(--radius-panel)] sm:p-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)] xl:gap-14 xl:p-[64px] 3xl:grid-cols-[minmax(0,1fr)_minmax(0,640px)]">
+            <div className="aurora" aria-hidden="true">
+              <i />
+              <i />
+            </div>
             <div className="relative flex flex-col gap-6 sm:gap-7" data-reveal>
               <h2 id="quote-title" className="t-h2">
                 {t(home.quote.title, lang)}

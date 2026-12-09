@@ -19,10 +19,12 @@
   --color-graphite: #647a8d;     /* labels, meta */
   --color-line-strong: #cbdbe8;  /* control borders */
   --color-line: #e2ecf4;         /* hairlines */
-  --color-base: #f8fbfd;         /* page background, faint logo tint */
-  --color-paper: #f0f7fd;        /* alternate section, logo blue 8% */
-  --color-mist: #e1f1fd;         /* soft accent panel, logo blue 16% */
+  --color-base: #f6fafe;         /* page background, faint logo tint */
+  --color-paper: #ecf6fe;        /* alternate section, logo blue 10% */
+  --color-mist: #dff0fd;         /* soft accent panel, logo blue 17% */
   --color-mist-deep: #c4e2fb;    /* borders on mist, process lines */
+  --color-tide: #b3dbfa;         /* logo blue 40%: bands, glows, active pills */
+  --color-ink-2: #123552;        /* card scrims, one step lighter than ink */
   --color-white: #ffffff;
   --color-on-dark: #bccfe0;      /* body on ink */
   --color-on-dark-muted: #93abc0;/* labels on ink */
@@ -60,6 +62,9 @@
   --shadow-float: 0 24px 48px -28px rgb(14 34 54 / 0.25);
   --shadow-form: 0 24px 48px -28px rgb(14 34 54 / 0.25);
   --shadow-sheet: 0 -12px 32px -16px rgb(15 27 38 / 0.25);
+  --shadow-glow: 0 18px 40px -18px rgb(65 167 242 / 0.6);
+  --shadow-card: 0 30px 60px -34px rgb(12 37 58 / 0.45);
+  --shadow-card-hover: 0 40px 70px -30px rgb(30 82 122 / 0.55);
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -80,6 +85,12 @@
   --header-h: 80px;
   --bar-h: 76px; /* mobile action bar, without safe area */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Gradients: all built from the logo blue, never a second hue. */
+  --grad-signal: linear-gradient(90deg, #41a7f2 0%, #8dcaf7 55%, #41a7f2 100%);
+  --grad-wash: linear-gradient(180deg, #dff0fd 0%, #ecf6fe 45%, #f6fafe 100%);
+  --grad-band: linear-gradient(160deg, #d4ebfd 0%, #e8f4fe 55%, #f6fafe 100%);
+  --grad-scrim: linear-gradient(180deg, rgb(12 37 58 / 0) 30%, rgb(12 37 58 / 0.55) 62%, rgb(12 37 58 / 0.94) 100%);
 }
 @media (min-width: 1600px) {
   :root { --gutter: 56px; --section: 144px; }
@@ -164,8 +175,8 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-graphite);
-  &::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-signal); flex: none; }
+  color: var(--color-blue);
+  &::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-signal); box-shadow: 0 0 0 4px var(--color-mist); flex: none; }
 }
 /* Admin only: IDs and technical values. */
 @utility t-mono {
@@ -459,7 +470,162 @@
   .stars { color: var(--color-sun); letter-spacing: 2px; font-size: 18px; line-height: 1; }
 
   .hairline-grid > * + * { border-left: 1px solid var(--color-line); }
+
+  /* ── Colour surfaces ─────────────────────────────────────────────── */
+  /* Site body: a sky wash at the top of every page, fading into base. */
+  .site-wash { background: var(--grad-wash) top / 100% 900px no-repeat, var(--color-base); }
+  /* Full-bleed light-blue band for feature sections. */
+  .band-sky { position: relative; background: var(--grad-band); isolation: isolate; }
+  .band-sky::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(var(--color-mist-deep) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 70% 60% at 85% 10%, #000 0%, transparent 70%);
+  }
+  /* Soft animated light blobs behind the hero. */
+  .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+  .aurora i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.75; animation: drift 18s var(--ease-in-out) infinite alternate; }
+  .aurora i:nth-child(1) { width: 46vw; height: 46vw; max-width: 720px; max-height: 720px; right: -8vw; top: -14vw; background: radial-gradient(circle, rgb(65 167 242 / 0.38), transparent 65%); }
+  .aurora i:nth-child(2) { width: 34vw; height: 34vw; max-width: 520px; max-height: 520px; left: -10vw; top: 30%; background: radial-gradient(circle, rgb(141 202 247 / 0.45), transparent 65%); animation-duration: 22s; animation-delay: -6s; }
+  .aurora i:nth-child(3) { width: 24vw; height: 24vw; max-width: 380px; max-height: 380px; left: 38%; bottom: -12vw; background: radial-gradient(circle, rgb(179 219 250 / 0.6), transparent 65%); animation-duration: 26s; animation-delay: -12s; }
+  @media (max-width: 640px) {
+    .aurora i:nth-child(1) { width: 110vw; height: 110vw; right: -50vw; top: -40vw; }
+    .aurora i:nth-child(2) { width: 80vw; height: 80vw; left: -40vw; }
+    .aurora i:nth-child(3) { display: none; }
+  }
+
+  /* Header: thin animated logo-blue line on top, pill nav links. */
+  .header-accent { height: 3px; background: var(--grad-signal); background-size: 200% 100%; animation: shimmer 6s linear infinite; }
+  .nav-pill { position: relative; border-radius: 999px; padding: 10px 14px; font-size: 15px; font-weight: 500; color: var(--color-ink); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+  .nav-pill:hover { background: var(--color-mist); color: var(--color-blue-deep); }
+  .nav-pill[aria-current="page"], .nav-pill[data-active="true"] { background: var(--color-mist); color: var(--color-blue-deep); box-shadow: inset 0 0 0 1px var(--color-tide); }
+  .menu-pop { animation: menu-pop 220ms var(--ease-out) both; transform-origin: top left; }
+  @keyframes menu-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  /* Primary button: a light sweep on hover. */
+  .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  .btn-primary:hover::after { transform: translateX(120%); transition: transform 700ms var(--ease-out); }
+  .btn-primary:hover { box-shadow: var(--shadow-glow); }
+
+  /* Service cards: photo, blue-tinted scrim, accent bar, lift on hover. */
+  .svc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    aspect-ratio: 4 / 5;
+    padding: 22px;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--color-ink-2);
+    color: var(--color-white);
+    box-shadow: var(--shadow-card);
+    transition: transform 500ms var(--ease-out), box-shadow 500ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 640px) { .svc-card { padding: 26px; } }
+  @media (min-width: 640px) and (max-width: 1023px) { .svc-card { aspect-ratio: 6 / 5; } }
+  .svc-card .svc-img { position: absolute; inset: 0; z-index: -2; }
+  .svc-card .svc-img img { transition: transform 900ms var(--ease-out), filter 600ms var(--ease-out); filter: saturate(0.85); }
+  .svc-card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgb(65 167 242 / 0.22) 0%, rgb(65 167 242 / 0) 38%), var(--grad-scrim);
+    transition: opacity 500ms var(--ease-out);
+  }
+  .svc-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    transition: box-shadow 400ms var(--ease-out);
+  }
+  .svc-icon {
+    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px;
+    background: rgb(255 255 255 / 0.16); color: var(--color-white);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: background-color 400ms var(--ease-out), color 400ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+  .svc-arrow {
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    background: rgb(255 255 255 / 0.14); color: var(--color-white);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: background-color 400ms var(--ease-out), color 400ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+  /* No photo yet: a designed blue tile with the service icon as a watermark. */
+  .svc-noimg {
+    display: grid; place-items: start end; overflow: hidden;
+    color: rgb(141 202 247 / 0.2);
+    background:
+      radial-gradient(circle at 90% 10%, rgb(65 167 242 / 0.55), transparent 50%),
+      radial-gradient(rgb(255 255 255 / 0.08) 1.2px, transparent 1.2px) 0 0 / 20px 20px,
+      linear-gradient(160deg, #2d76ac 0%, var(--color-ink-2) 70%);
+  }
+  .svc-noimg svg { transform: translate(26%, 14%) rotate(-8deg); transition: transform 900ms var(--ease-out), color 600ms var(--ease-out); }
+  .svc-card:hover .svc-noimg svg { transform: translate(20%, 10%) rotate(0deg) scale(1.06); color: rgb(141 202 247 / 0.32); }
+  .svc-bar { display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--color-signal); box-shadow: 0 0 16px rgb(65 167 242 / 0.8); transition: width 600ms var(--ease-out); }
+  .svc-card:hover, .svc-card:focus-visible { box-shadow: var(--shadow-card-hover); }
+  .svc-card:hover::after, .svc-card:focus-visible::after { box-shadow: inset 0 0 0 2px var(--color-signal); }
+  .svc-card:hover .svc-bar, .svc-card:focus-visible .svc-bar { width: 84px; }
+  .svc-card:hover .svc-arrow, .svc-card:focus-visible .svc-arrow { background: var(--color-signal); color: var(--color-ink); transform: rotate(-45deg); }
+  .svc-card:hover .svc-icon, .svc-card:focus-visible .svc-icon { background: var(--color-white); color: var(--color-blue); }
+  @media (hover: hover) {
+    .svc-card .svc-img img { filter: saturate(0.25) brightness(0.92); }
+    .svc-card:hover { transform: translateY(-8px); }
+    .svc-card:hover .svc-img img { transform: scale(1.07); filter: saturate(1.05) brightness(1); }
+    .svc-card:hover .svc-icon { transform: translateY(-2px) rotate(-6deg); }
+  }
+  .svc-card:active { transform: scale(0.985); }
+  .svc-card:focus-visible { outline: 3px solid var(--color-signal); outline-offset: 4px; border-radius: var(--radius-card); }
+
+  /* The "not sure?" tile that completes the service grid. */
+  .svc-cta {
+    position: relative; overflow: hidden; isolation: isolate;
+    border-radius: var(--radius-card);
+    background:
+      radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.55), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgb(30 82 122 / 0.25), transparent 50%),
+      var(--color-signal);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-glow);
+  }
+  .svc-cta::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(rgb(12 37 58 / 0.16) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(200deg, #000, transparent 60%);
+  }
+
+  /* Swipe row on phones: native scroll-snap, edge to edge, hidden scrollbar. */
+  .snap-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding-inline: var(--gutter); margin-inline: calc(var(--gutter) * -1); padding-block: 8px 28px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .snap-row::-webkit-scrollbar { display: none; }
+  .snap-row > * { flex: 0 0 78%; scroll-snap-align: start; }
+  @media (min-width: 480px) { .snap-row > * { flex-basis: 58%; } }
+  @media (min-width: 640px) {
+    .snap-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; overflow: visible; margin-inline: 0; padding: 0; }
+  }
+  @media (min-width: 1024px) { .snap-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
+  .snap-dots { display: flex; justify-content: center; gap: 6px; }
+  .snap-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--color-tide); transition: width var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
+  .snap-dots span[data-on="true"] { width: 22px; background: var(--color-signal); }
+
+  /* Process: the connector line draws in when revealed, steps pop. */
+  .process .process-line { transform-origin: top left; }
+  .reveal-ready .process:not(.in) .process-line { transform: scaleY(0); }
+  @media (min-width: 1024px) { .reveal-ready .process:not(.in) .process-line { transform: scaleX(0); } }
+  .process .process-line { transition: transform 1200ms var(--ease-in-out) 200ms; }
+  .process .step-dot { transition: transform 500ms var(--ease-out), box-shadow 500ms var(--ease-out); transition-delay: calc(300ms + var(--i, 0) * 160ms); }
+  .reveal-ready .process:not(.in) .step-dot { transform: scale(0.4); }
+  .process li:hover .step-dot { box-shadow: 0 0 0 6px var(--color-mist), var(--shadow-glow); }
 }
+
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-4%, 6%, 0) scale(1.12); } }
+@keyframes shimmer { from { background-position: 0% 0; } to { background-position: 200% 0; } }
 
 /* ──────────────────────────────────────────────────────────── motion ── */
 

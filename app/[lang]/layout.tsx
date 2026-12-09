@@ -24,7 +24,7 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f6f8fa",
+  themeColor: "#dff0fd",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -57,7 +57,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
 
   return (
     <html lang={htmlLang[lang]} className={`${figtree.variable}`}>
-      <body className="bg-base text-ink">
+      <body className="site-wash text-ink">
         <a href="#main" className="sr-only z-[100] rounded-full bg-ink px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           {d.skip}
         </a>

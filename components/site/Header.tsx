@@ -59,8 +59,9 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
       <header
         className={`sticky top-0 z-40 transition-[transform,background-color,box-shadow] duration-[var(--dur)] ease-[var(--ease-out)] ${
           hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
-        } ${scrolled ? "bg-base/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-[14px] backdrop-saturate-150" : "bg-base"}`}
+        } ${scrolled ? "bg-white/80 shadow-[0_1px_0_var(--color-mist-deep),0_12px_32px_-20px_rgb(30_82_122/0.35)] backdrop-blur-[16px] backdrop-saturate-150" : "bg-transparent"}`}
       >
+        <div className="header-accent" aria-hidden="true" />
         <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href={href(lang, "/")} className="flex items-center rounded-md" aria-label="MMC Techniek, home">
             <Image src="/brand/logo.svg" alt="MMC Techniek B.V." width={100} height={46} priority className="h-[38px] w-auto sm:h-[46px]" />
@@ -73,7 +74,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
                 key={l.path}
                 href={href(lang, l.path)}
                 aria-current={isActive(l.path) ? "page" : undefined}
-                className="rounded-full px-3.5 py-2.5 text-[15px] font-medium text-ink transition-colors duration-[var(--dur-fast)] hover:bg-paper aria-[current=page]:text-blue"
+                className="nav-pill"
               >
                 {l.label}
               </Link>
@@ -82,8 +83,10 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
 
           <div className="flex items-center gap-2 sm:gap-3.5">
             <LanguageSwitch lang={lang} bare={bare} className="hidden sm:inline-flex" />
-            <a href={`tel:${nav.phone}`} className="hidden items-center gap-2 rounded-full px-1 py-2 text-[15px] font-semibold text-ink transition-colors hover:text-blue xl:flex">
-              <Icon name="phone" />
+            <a href={`tel:${nav.phone}`} className="group hidden items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-[15px] font-semibold text-ink transition-colors hover:bg-mist hover:text-blue-deep xl:flex">
+              <span className="grid size-9 place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-signal group-hover:text-ink">
+                <Icon name="phone" size={17} />
+              </span>
               {nav.phoneDisplay}
             </a>
             <Link href={href(lang, "/offerte")} className="btn btn-primary btn-sm hidden sm:inline-flex">
@@ -135,21 +138,22 @@ function ServicesMenu({ lang, nav, active }: { lang: Locale; nav: NavModel; acti
         aria-controls="services-menu"
         onClick={() => setOpen((o) => (window.matchMedia("(hover: hover)").matches ? true : !o))}
         onMouseEnter={() => setOpen(true)}
-        className={`flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[15px] font-medium transition-colors hover:bg-paper ${active ? "text-blue-deep" : "text-ink"}`}
+        data-active={active || open}
+        className="nav-pill flex items-center gap-1.5"
       >
         {d.nav.services}
         <Icon name="chevronDown" size={16} className={`transition-transform duration-[var(--dur)] ${open ? "rotate-180" : ""}`} />
       </button>
       <div id="services-menu" hidden={!open} className="absolute left-0 top-full w-[420px] pt-2">
-        <ul className="rounded-[var(--radius-md)] border border-line bg-white p-2 shadow-[var(--shadow-float)]">
+        <ul className="menu-pop grid grid-cols-1 gap-0.5 rounded-[20px] border border-mist-deep bg-white p-2 shadow-[0_30px_60px_-30px_rgb(30_82_122/0.45)]">
           {nav.services.map((s) => (
             <li key={s.slug}>
-              <Link href={s.href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 transition-colors hover:bg-paper">
-                <span className="grid size-9 flex-none place-items-center rounded-full bg-paper text-blue">
+              <Link href={s.href} onClick={() => setOpen(false)} className="group flex items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors hover:bg-mist">
+                <span className="grid size-10 flex-none place-items-center rounded-[12px] bg-mist text-blue transition-[background-color,color,transform] duration-[var(--dur)] group-hover:-rotate-6 group-hover:bg-signal group-hover:text-ink">
                   <Icon name={s.slug as never} size={18} />
                 </span>
                 <span className="text-[15px] font-semibold text-ink">{s.title}</span>
-                {s.hasProducts && <Icon name="arrowUpRight" size={15} className="ml-auto text-graphite" />}
+                <Icon name="arrow" size={16} className="ml-auto -translate-x-1 text-blue opacity-0 transition-[opacity,transform] duration-[var(--dur)] group-hover:translate-x-0 group-hover:opacity-100" />
               </Link>
             </li>
           ))}
