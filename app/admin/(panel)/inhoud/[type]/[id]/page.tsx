@@ -28,33 +28,40 @@ export default async function EditPage({ params }: PageProps<"/admin/inhoud/[typ
   if (!isNew && !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = await createClient();
 
+  // The row, its link tables and the option lists load in parallel, not one after another.
+  const needServices = type.fields.some((f) => (f.kind === "relation" || f.kind === "relationMulti") && f.source === "services");
+  const needBrands = type.fields.some((f) => f.kind === "relationMulti" && f.source === "brands");
+  const linkFields = isNew ? [] : type.fields.filter((f) => f.kind === "relationMulti" || f.kind === "gallery");
+  const [rowRes, linkRes, servicesRes, brandsRes] = await Promise.all([
+    isNew ? Promise.resolve(null) : db.from(type.table as "pages").select("*").eq("id", id).maybeSingle(),
+    Promise.all(
+      linkFields.map((f) =>
+        f.kind === "relationMulti"
+          ? db.from(f.table as "product_brands").select("*").eq(f.fk as "product_id", id)
+          : f.kind === "gallery"
+            ? db.from(f.table as "product_images").select("media_id, sort_order").eq(f.fk as "product_id", id).order("sort_order")
+            : Promise.resolve({ data: [] }),
+      ),
+    ),
+    needServices ? db.from("services").select("id, title").order("sort_order") : Promise.resolve({ data: null }),
+    needBrands ? db.from("brands").select("id, name").eq("kind", "supplier").order("name") : Promise.resolve({ data: null }),
+  ]);
+
   let row: Record<string, unknown> = blank(type.fields);
   if (!isNew) {
-    const { data } = await db.from(type.table as "pages").select("*").eq("id", id).maybeSingle();
-    if (!data) notFound();
-    row = data as unknown as Record<string, unknown>;
-    for (const f of type.fields) {
-      if (f.kind === "relationMulti") {
-        const { data: links } = await db.from(f.table as "product_brands").select("*").eq(f.fk as "product_id", id);
-        row[f.key] = ((links ?? []) as Record<string, string>[]).map((l) => l[f.other]);
-      }
-      if (f.kind === "gallery") {
-        const { data: links } = await db.from(f.table as "product_images").select("media_id, sort_order").eq(f.fk as "product_id", id).order("sort_order");
-        row[f.key] = (links ?? []).map((l) => l.media_id);
-      }
-    }
+    if (!rowRes?.data) notFound();
+    row = rowRes.data as unknown as Record<string, unknown>;
+    linkFields.forEach((f, i) => {
+      const links = (linkRes[i].data ?? []) as Record<string, string>[];
+      if (f.kind === "relationMulti") row[f.key] = links.map((l) => l[f.other]);
+      if (f.kind === "gallery") row[f.key] = links.map((l) => l.media_id);
+    });
   }
 
   // Options for relation fields
   const options: Record<string, Option[]> = {};
-  if (type.fields.some((f) => (f.kind === "relation" || f.kind === "relationMulti") && f.source === "services")) {
-    const { data } = await db.from("services").select("id, title").order("sort_order");
-    options.services = (data ?? []).map((s) => ({ value: s.id, label: t(s.title, "nl") as string }));
-  }
-  if (type.fields.some((f) => f.kind === "relationMulti" && f.source === "brands")) {
-    const { data } = await db.from("brands").select("id, name").eq("kind", "supplier").order("name");
-    options.brands = (data ?? []).map((b) => ({ value: b.id, label: b.name }));
-  }
+  if (servicesRes.data) options.services = servicesRes.data.map((s) => ({ value: s.id, label: t(s.title, "nl") as string }));
+  if (brandsRes.data) options.brands = brandsRes.data.map((b) => ({ value: b.id, label: b.name }));
 
   // Media referenced by this row
   const mediaIds = type.fields.flatMap((f) => (f.kind === "media" && row[f.key] ? [row[f.key] as string] : f.kind === "gallery" ? ((row[f.key] as string[]) ?? []) : []));

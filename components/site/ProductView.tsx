@@ -35,7 +35,7 @@ export function ProductGallery({ lang, images, name }: { lang: Locale; images: M
   const multi = count > 1;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3">
       <div
         role="region"
         aria-roledescription="carousel"
@@ -55,7 +55,7 @@ export function ProductGallery({ lang, images, name }: { lang: Locale; images: M
           const dx = e.clientX - s.x;
           if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - s.y)) go(active + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
         }}
-        className="gallery group/gal relative aspect-square touch-pan-y overflow-hidden rounded-[var(--radius-card)] border border-mist-deep bg-[radial-gradient(circle_at_50%_40%,var(--color-white),var(--color-paper)_75%)]"
+        className="gallery group/gal relative aspect-square touch-pan-y lg:aspect-[5/4] overflow-hidden rounded-[var(--radius-card)] border border-mist-deep bg-[radial-gradient(circle_at_50%_40%,var(--color-white),var(--color-paper)_75%)]"
       >
         <div key={current.id} className={`absolute inset-8 sm:inset-12 ${dir === 1 ? "slide-in-next" : "slide-in-prev"}`} aria-live="polite">
           <Photo media={current} lang={lang} sizes="(min-width: 1024px) 50vw, 100vw" priority={active === 0} fit="contain" quality={80} />

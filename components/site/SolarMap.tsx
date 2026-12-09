@@ -101,7 +101,7 @@ export function SolarMap({ lang }: { lang: Locale }) {
               type="button"
               onClick={() => setView(v)}
               aria-pressed={view === v}
-              className="h-8 rounded-full px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-paper aria-pressed:bg-signal aria-pressed:text-ink"
+              className="h-8 rounded-full px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-paper aria-pressed:bg-action aria-pressed:text-white"
             >
               {v === "region" ? d.map.region : d.map.country}
             </button>

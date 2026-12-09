@@ -189,7 +189,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     aria-hidden="true"
                     style={{ "--i": i } as React.CSSProperties}
                     className={`step-dot absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-12 ${
-                      last ? "bg-signal text-ink shadow-[var(--shadow-glow)]" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-tide)]"
+                      last ? "bg-action text-white shadow-[var(--shadow-glow)]" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-tide)]"
                     }`}
                   >
                     {last ? <Icon name="loop" size={22} /> : <span>{i + 1}</span>}

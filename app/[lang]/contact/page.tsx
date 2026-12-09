@@ -59,7 +59,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               {rows.map((r) => {
                 const inner = (
                   <>
-                    <span className="grid size-11 flex-none place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-signal group-hover:text-ink">
+                    <span className="grid size-11 flex-none place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-action group-hover:text-white">
                       <Icon name={r.icon} />
                     </span>
                     <span className="flex flex-col">

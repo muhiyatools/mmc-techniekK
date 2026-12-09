@@ -124,7 +124,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/dienste
                     <span
                       aria-hidden="true"
                       className={`absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-12 ${
-                        last ? "bg-signal text-ink" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]"
+                        last ? "bg-action text-white" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]"
                       }`}
                     >
                       <span>{i + 1}</span>

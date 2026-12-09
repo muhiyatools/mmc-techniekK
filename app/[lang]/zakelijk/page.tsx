@@ -96,7 +96,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
               const link = svc ? href(lang, `/diensten/${svc.slug}`) : null;
               const body = (
                 <>
-                  <span className="grid size-14 flex-none place-items-center rounded-full bg-mist text-blue transition-colors duration-[var(--dur)] ease-[var(--ease-out)] group-hover:bg-signal group-hover:text-ink">
+                  <span className="grid size-14 flex-none place-items-center rounded-full bg-mist text-blue transition-colors duration-[var(--dur)] ease-[var(--ease-out)] group-hover:bg-action group-hover:text-white">
                     <Icon name={o.icon as IconName} size={26} strokeWidth={1.5} />
                   </span>
                   <span className="flex flex-col items-start gap-3">
@@ -205,7 +205,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/zakeli
                   <span
                     aria-hidden="true"
                     className={`absolute -left-16 -top-1.5 grid size-11 place-items-center rounded-full sm:static sm:size-12 ${
-                      last ? "bg-signal text-ink" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]"
+                      last ? "bg-action text-white" : "bg-white text-[15px] font-semibold text-blue shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]"
                     }`}
                   >
                     {last ? <Icon name="loop" size={22} /> : <span>{i + 1}</span>}

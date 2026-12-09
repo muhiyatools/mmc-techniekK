@@ -44,8 +44,11 @@ export default async function Dashboard() {
   // A server component runs once per request, so reading the clock here is fine.
   /* eslint-disable react-hooks/purity */
   const since = new Date(Date.now() - WEEKS * 7 * 86400000).toISOString();
-  const { data: recent } = await db.from("quote_requests").select("id, ref, name, status, services, service_slug, created_at").gte("created_at", since).order("created_at", { ascending: false });
-  const { data: openRows } = await db.from("quote_requests").select("id, ref, name, status, services, service_slug, created_at").in("status", ["new", "in_progress", "quote_sent"]).order("created_at", { ascending: true });
+  // Both lead queries run at the same time instead of one after the other.
+  const [{ data: recent }, { data: openRows }] = await Promise.all([
+    db.from("quote_requests").select("id, ref, name, status, services, service_slug, created_at").gte("created_at", since).order("created_at", { ascending: false }),
+    db.from("quote_requests").select("id, ref, name, status, services, service_slug, created_at").in("status", ["new", "in_progress", "quote_sent"]).order("created_at", { ascending: true }),
+  ]);
   const leads = recent ?? [];
   const open = openRows ?? [];
 

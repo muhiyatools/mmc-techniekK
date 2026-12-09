@@ -64,7 +64,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
         <div className="header-accent" aria-hidden="true" />
         <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href={href(lang, "/")} className="flex items-center rounded-md" aria-label="MMC Techniek, home">
-            <Image src="/brand/logo.svg" alt="MMC Techniek B.V." width={100} height={46} priority className="h-[38px] w-auto sm:h-[46px] min-[1920px]:h-[54px]" />
+            <Image src="/brand/logo.svg" alt="MMC Techniek B.V." width={100} height={46} priority className="h-[38px] w-auto sm:h-[46px] min-[1920px]:h-[50px]" />
           </Link>
 
           <nav aria-label={d.nav.main} className="hidden items-center gap-0.5 lg:flex">
@@ -84,12 +84,12 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
           <div className="flex items-center gap-2 sm:gap-3.5">
             <LanguageSwitch lang={lang} bare={bare} className="hidden sm:inline-flex" />
             <a href={`tel:${nav.phone}`} className="group hidden items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-[15px] font-semibold text-ink transition-colors hover:bg-mist hover:text-blue-deep xl:flex">
-              <span className="grid size-9 place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-signal group-hover:text-ink">
+              <span className="grid size-9 place-items-center rounded-full bg-mist text-blue transition-colors group-hover:bg-action group-hover:text-white">
                 <Icon name="phone" size={17} />
               </span>
               {nav.phoneDisplay}
             </a>
-            <Link href={href(lang, "/offerte")} className="btn btn-primary btn-sm hidden sm:inline-flex min-[1920px]:h-[50px] min-[1920px]:text-[16px]">
+            <Link href={href(lang, "/offerte")} className="btn btn-primary btn-sm hidden sm:inline-flex min-[1920px]:h-[48px] min-[1920px]:text-[15.5px]">
               <span>{d.cta.quote}</span>
               <span className="knob">
                 <Icon name="arrow" size={16} />
@@ -97,7 +97,7 @@ export function Header({ lang, nav }: { lang: Locale; nav: NavModel }) {
             </Link>
             <button
               type="button"
-              className="icon-btn bg-signal text-ink shadow-none hover:bg-signal-hover lg:hidden"
+              className="icon-btn !bg-action !text-white !shadow-none hover:!bg-action-hover lg:hidden"
               aria-label={d.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
@@ -149,7 +149,7 @@ function ServicesMenu({ lang, nav, active }: { lang: Locale; nav: NavModel; acti
           {nav.services.map((s) => (
             <li key={s.slug}>
               <Link href={s.href} onClick={() => setOpen(false)} className="group flex items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors hover:bg-mist">
-                <span className="grid size-10 flex-none place-items-center rounded-[12px] bg-mist text-blue transition-[background-color,color,transform] duration-[var(--dur)] group-hover:-rotate-6 group-hover:bg-signal group-hover:text-ink">
+                <span className="grid size-10 flex-none place-items-center rounded-[12px] bg-mist text-blue transition-[background-color,color,transform] duration-[var(--dur)] group-hover:-rotate-6 group-hover:bg-action group-hover:text-white">
                   <Icon name={s.slug as never} size={18} />
                 </span>
                 <span className="text-[15px] font-semibold text-ink">{s.title}</span>

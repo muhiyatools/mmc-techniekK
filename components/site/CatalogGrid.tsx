@@ -162,22 +162,20 @@ export function CatalogGrid({
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 3xl:grid-cols-[320px_minmax(0,1fr)] 3xl:gap-14">
-      {/* Sidebar (desktop): search first, then the filters. */}
+    <div className="flex flex-col gap-8 lg:gap-10">
+      {/* Search sits above everything: the filters and the results. */}
+      <div className="lg:max-w-[min(640px,50%)]">
+        <SearchBox lang={lang} value={f.q} onSearch={(q) => update({ q: q || null })} />
+      </div>
+    <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12 3xl:grid-cols-[290px_minmax(0,1fr)] 3xl:gap-16">
+      {/* Sidebar (desktop): quiet filter groups straight on the page, no frame and no inner scroll. */}
       <aside aria-label={c.filtersTitle} className="hidden lg:block">
-        <div className="filter-card sticky top-[calc(var(--header-h)+24px)] flex max-h-[calc(100dvh-var(--header-h)-48px)] flex-col gap-7 overflow-y-auto [scrollbar-width:thin]">
-          <SearchBox lang={lang} value={f.q} onSearch={(q) => update({ q: q || null })} />
-          {panel("side")}
-        </div>
+        <div className="filter-card">{panel("side")}</div>
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
-        {/* Phones and tablets: search stays on the page, the rest of the filters go in the sheet. */}
-        <div className="lg:hidden">
-          <SearchBox lang={lang} value={f.q} onSearch={(q) => update({ q: q || null })} />
-        </div>
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p className="text-[14px] font-medium text-slate" aria-live="polite">
             {c.count(advice ? 0 : shown.length)}
           </p>
@@ -277,6 +275,7 @@ export function CatalogGrid({
         </Sheet>
       )}
     </div>
+    </div>
   );
 }
 
@@ -342,7 +341,7 @@ function SearchBox({ lang, value, onSearch }: { lang: Locale; value: string; onS
             setQ("");
             push("", true);
           }}
-          className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-mist text-blue-deep transition-colors hover:bg-signal hover:text-ink"
+          className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-mist text-blue-deep transition-colors hover:bg-action hover:text-white"
         >
           <Icon name="close" size={15} />
         </button>
@@ -416,26 +415,32 @@ function FilterPanel({
     update({ merk: next.join(",") || null });
   };
   const rowBase =
-    "flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-left text-[15px] font-medium text-ink transition-[background-color,box-shadow,color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-paper";
-  const rowOn = "!bg-mist !text-ink shadow-[inset_0_0_0_1.5px_var(--color-mist-deep)]";
+    "group/row flex min-h-12 w-full items-center gap-3 rounded-full py-1.5 pl-1.5 pr-4 text-left text-[15px] font-medium text-slate transition-[background-color,box-shadow,color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-white/70 hover:text-ink";
+  const rowOn = "!bg-white !text-ink shadow-[0_10px_24px_-18px_rgb(30_82_122/0.6)]";
+  const dot = (on: boolean) =>
+    `grid size-9 flex-none place-items-center rounded-full transition-colors duration-[var(--dur-fast)] ${on ? "bg-action text-white" : "bg-mist text-action group-hover/row:bg-tide"}`;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-9">
       {/* Category */}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-semibold text-ink">{c.service}</legend>
+      <fieldset className="flex flex-col gap-1">
+        <legend className="t-label mb-3">{c.service}</legend>
         <button type="button" className={`${rowBase} ${!f.categorie ? rowOn : ""}`} aria-pressed={!f.categorie} onClick={() => update({ categorie: null })}>
-          <Icon name="grid" size={20} />
+          <span className={dot(!f.categorie)}>
+            <Icon name="grid" size={17} />
+          </span>
           <span className="flex-1">{c.allCategories}</span>
-          <span className="text-[13px] text-graphite">{total}</span>
+          <span className="text-[13px] tabular-nums text-graphite">{total}</span>
         </button>
         {categories.map((cat) => {
           const on = f.categorie === cat.slug;
           return (
             <button key={cat.slug} type="button" className={`${rowBase} ${on ? rowOn : ""}`} aria-pressed={on} onClick={() => update({ categorie: on ? null : cat.slug })}>
-              <Icon name={cat.slug as IconName} size={20} />
+              <span className={dot(on)}>
+                <Icon name={cat.slug as IconName} size={17} />
+              </span>
               <span className="flex-1">{cat.label}</span>
-              <span className="text-[13px] text-graphite">{cat.count}</span>
+              <span className="text-[13px] tabular-nums text-graphite">{cat.count}</span>
             </button>
           );
         })}
@@ -444,7 +449,7 @@ function FilterPanel({
       {/* Brand */}
       {brands.length > 1 && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-[14px] font-semibold text-ink">{c.brand}</legend>
+          <legend className="t-label mb-3">{c.brand}</legend>
           <div className="grid grid-cols-3 gap-2">
             {brands.map((b) => {
               const on = f.merk.includes(b.id);
@@ -456,8 +461,8 @@ function FilterPanel({
                   aria-label={b.label}
                   title={b.label}
                   onClick={() => toggleBrand(b.id)}
-                  className={`group grid h-16 place-items-center rounded-[var(--radius-sm)] px-2 shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] transition-[background-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:shadow-[inset_0_0_0_1.5px_var(--color-signal)] ${
-                    on ? "!bg-mist !shadow-[inset_0_0_0_2px_var(--color-signal)]" : "bg-white"
+                  className={`group grid h-16 place-items-center rounded-[var(--radius-sm)] bg-white px-2 transition-[box-shadow,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_rgb(30_82_122/0.6)] ${
+                    on ? "shadow-[inset_0_0_0_2px_var(--color-action)]" : "shadow-[0_8px_20px_-18px_rgb(30_82_122/0.6)]"
                   }`}
                 >
                   {b.logo ? (
@@ -551,7 +556,7 @@ function PriceSlider({
   const toggleId = `${idPrefix}-onrequest`;
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="mb-3 text-[14px] font-semibold text-ink">{c.priceTitle}</legend>
+      <legend className="t-label mb-3">{c.priceTitle}</legend>
       <p className="t-num text-[17px] tabular-nums" aria-live="polite">
         {fmt.format(lo)} <span className="text-graphite">–</span> {fmt.format(hi)}
       </p>

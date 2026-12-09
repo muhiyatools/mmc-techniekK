@@ -134,7 +134,7 @@ export function CtaPanel({ lang, title, text, quoteHref, phone, phoneDisplay }: 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <ButtonLink href={quoteHref ?? href(lang, "/offerte")}>{d.cta.quote}</ButtonLink>
               <a href={`tel:${phone}`} className="group inline-flex min-h-11 items-center gap-2.5 font-semibold text-white">
-                <span className="grid size-10 place-items-center rounded-full bg-white/12 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)] transition-colors group-hover:bg-signal group-hover:text-ink">
+                <span className="grid size-10 place-items-center rounded-full bg-white/12 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)] transition-colors group-hover:bg-action group-hover:text-white">
                   <Icon name="phone" size={17} />
                 </span>
                 <span className="underline decoration-white/30 underline-offset-4 group-hover:decoration-white">{phoneDisplay}</span>

@@ -19,11 +19,15 @@ export default async function ContentIndex({ params }: PageProps<"/admin/inhoud/
   if (!isContentKey(key)) notFound();
   const type = CONTENT_TYPES[key];
   const db = await createClient();
-  const { data } = await db.from(type.table as "pages").select("*").order("sort_order").order("created_at");
+  // Rows and the service names (for context per row) load in parallel.
+  const [{ data }, svcRes] = await Promise.all([
+    db.from(type.table as "pages").select("*").order("sort_order").order("created_at"),
+    key === "aanbod" || key === "vragen" ? db.from("services").select("id, title") : Promise.resolve({ data: null }),
+  ]);
   const raw = (data ?? []) as unknown as Record<string, unknown>[];
 
   // A little context per row, so lists are scannable.
-  const services = key === "aanbod" || key === "vragen" ? ((await db.from("services").select("id, title")).data ?? []) : [];
+  const services = svcRes.data ?? [];
   const svc = (id: unknown) => t(services.find((s) => s.id === id)?.title, "nl") as string | undefined;
   const meta = (r: Record<string, unknown>) => {
     switch (key) {

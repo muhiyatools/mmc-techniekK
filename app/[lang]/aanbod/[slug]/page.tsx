@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/aanbod/
               { name: product.name, path: `/aanbod/${product.slug}` },
             ]}
           />
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 3xl:gap-20">
             <div className="fade-up lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
               <ProductGallery lang={lang} images={images} name={product.name} />
             </div>
@@ -80,14 +80,14 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/aanbod/
                     ),
                   )}
                   <Link href={href(lang, `/diensten/${product.service.slug}`)} className="group inline-flex items-center gap-2 text-[14px] font-semibold text-blue transition-colors hover:text-blue-deep">
-                    <span className="grid size-8 place-items-center rounded-[10px] bg-mist transition-colors group-hover:bg-signal group-hover:text-ink">
+                    <span className="grid size-8 place-items-center rounded-[10px] bg-mist transition-colors group-hover:bg-action group-hover:text-white">
                       <Icon name={product.service.slug as never} size={16} />
                     </span>
                     {t(product.service.title, lang)}
                   </Link>
                 </div>
-                <h1 className="t-h1 text-[clamp(32px,3.6vw,56px)]">{product.name}</h1>
-                <p className="t-lead">{t(product.summary, lang)}</p>
+                <h1 className="t-h1 text-[clamp(28px,2.6vw,44px)]">{product.name}</h1>
+                <p className="max-w-[62ch] text-[16px] leading-relaxed text-slate sm:text-[17px]">{t(product.summary, lang)}</p>
               </div>
 
               <div className="flex flex-col gap-1 border-y border-line py-5" data-reveal>

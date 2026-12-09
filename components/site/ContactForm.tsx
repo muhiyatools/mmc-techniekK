@@ -26,7 +26,7 @@ export function ContactForm({ lang }: { lang: Locale }) {
   if (sent) {
     return (
       <div role="status" className="flex flex-col items-start gap-3 rounded-[var(--radius-tile)] bg-sky p-8">
-        <span className="grid size-12 place-items-center rounded-full bg-signal text-ink">
+        <span className="grid size-12 place-items-center rounded-full bg-action text-white">
           <Icon name="check" size={22} strokeWidth={2.5} />
         </span>
         <h2 className="t-h3 text-[24px]">{d.form.sent}</h2>
